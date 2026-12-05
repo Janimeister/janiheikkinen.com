@@ -311,6 +311,31 @@ describe('TramFeedService', () => {
     ]);
   });
 
+  it.each([
+    ['1', '1T', '1001', '1001T'],
+    ['5', '5T', '1005', '1005T'],
+  ])(
+    'subscribes to line %s and its harbour variant %s before seeing any positions',
+    (line, desi, baseRoute, route) => {
+      feed.setLines(new Set([line]));
+      feed.start(BOX);
+      socket().accept();
+      expect(socket().sent.at(-1)).toEqual(
+        encodeSubscribe(1, tramFilters(undefined, [baseRoute, route])),
+      );
+
+      const time = '2026-09-29T04:53:45.256Z';
+      send(vp(648, time, { desi, route }));
+      send(vp(649, time, { desi: line, route: baseRoute }));
+      send(vp(650, time));
+      vi.advanceTimersByTime(FLUSH_MS);
+      expect(trams().map((t) => [t.desi, t.depotRun])).toEqual([
+        [desi, false],
+        [line, false],
+      ]);
+    },
+  );
+
   it('keeps only the sign-offs when no line is chosen', () => {
     feed.setLines(new Set());
     feed.start(BOX);
