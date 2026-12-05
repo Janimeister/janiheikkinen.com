@@ -279,6 +279,38 @@ test.describe('Choosing lines and trams', () => {
     expect(broker.subscriptions[2]).toEqual(broker.subscriptions[0].slice(0, 4));
   });
 
+  for (const [line, route] of [
+    ['1', '1001T'],
+    ['5', '1005T'],
+  ]) {
+    test(`shows harbour tram ${line}T when only line ${line} is selected`, async ({ page }) => {
+      const broker = await mockHfpBroker(page);
+      await page.goto('/trams');
+      await broker.subscribed();
+
+      await page.getByRole('button', { name: 'None', exact: true }).click();
+      await page.getByRole('button', { name: `Line ${line}`, exact: true }).click();
+      await broker.subscribed(2);
+      expect(broker.subscriptions[1].some((filter) => filter.split('/')[9] === route)).toBe(true);
+
+      const sample = sampleFix(648);
+      const topic = sample.topic.split('/');
+      topic[9] = route;
+      const { VP } = JSON.parse(sample.payload);
+      broker.publish([
+        {
+          topic: topic.join('/'),
+          payload: JSON.stringify({ VP: { ...VP, desi: `${line}T`, route } }),
+        },
+      ]);
+
+      await expect(page.getByTestId('tram-count')).toHaveText('Trams: 1');
+      await expect(page.getByTestId('tram-overlay').locator('.tram')).toHaveText(`${line}T`);
+      await page.getByLabel('Show depot runs').uncheck();
+      await expect(page.getByTestId('tram-count')).toHaveText('Trams: 1');
+    });
+  }
+
   test('hides one line, and depot runs', async ({ page }) => {
     const broker = await mockHfpBroker(page, { replay: HFP_SAMPLE });
     await page.goto('/trams');

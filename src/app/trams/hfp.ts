@@ -94,12 +94,21 @@ export function isDepotRun(desi: string): boolean {
   return desi.endsWith('H');
 }
 
+/** Harbour service uses distinct passenger labels and exact MQTT route IDs. */
+export const HARBOUR_VARIANTS = [
+  { line: '1', desi: '1T', routeId: '1001T' },
+  { line: '5', desi: '5T', routeId: '1005T' },
+] as const;
+
 /**
- * The line a tram belongs to for colours and filters: a depot run like `4H` is on line 4's
- * track. The `H` line to Ruskeasuo is a line of its own.
+ * The base line for colours and filters, without changing the displayed passenger label.
+ * A depot run like `4H` belongs to line 4, while `H` is a line of its own.
  */
 export function lineOf(desi: string): string {
-  return desi.replace(/H$/, '') || desi;
+  return (
+    HARBOUR_VARIANTS.find((variant) => variant.desi === desi)?.line ??
+    (desi.replace(/H$/, '') || desi)
+  );
 }
 
 /** Line order: `1`, `2`, … `13`, then letters like `H`. */
