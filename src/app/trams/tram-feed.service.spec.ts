@@ -314,8 +314,10 @@ describe('TramFeedService', () => {
   it.each([
     ['1', '1T', '1001', '1001T'],
     ['5', '5T', '1005', '1005T'],
+    ['9', '9N', '1009', '1009N'],
+    ['10', '10B', '1010', '1010B'],
   ])(
-    'subscribes to line %s and its harbour variant %s before seeing any positions',
+    'subscribes to line %s and its lettered variant %s before seeing any positions',
     (line, desi, baseRoute, route) => {
       feed.setLines(new Set([line]));
       feed.start(BOX);

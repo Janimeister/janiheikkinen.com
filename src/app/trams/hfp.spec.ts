@@ -158,6 +158,7 @@ describe('HFP line rules', () => {
     ['1H', true],
     ['1T', false],
     ['5T', false],
+    ['1TH', true],
     ['4', false],
     ['10', false],
   ])('treats line %s as a depot run: %s', (desi, depot) => {
@@ -169,8 +170,11 @@ describe('HFP line rules', () => {
     ['4H', '4'],
     ['1T', '1'],
     ['5T', '5'],
-    ['7T', '7T'],
+    ['7T', '7'],
+    ['9N', '9'],
+    ['1TH', '1'],
     ['10', '10'],
+    ['10B', '10'],
     ['H', 'H'],
   ])('puts line %s on line %s', (desi, line) => {
     expect(lineOf(desi)).toBe(line);

@@ -98,7 +98,11 @@ From GTFS, cross-checked against live `route` values.
 | ~~15~~ | `2015` | **Excluded.** GTFS `route_type` is 900 (light rail), not 0, but HFP still reports it as `tram`. |
 
 **Rules:**
-- Group lines by the **`desi`** string, and use that for labels and colours.
+- Label trams with the **`desi`** string as riders see it, but group, colour and filter them by
+  its base line (`lineOf`): drop a trailing `H` (depot run), then a single letter after the
+  number. So `4H` → `4`, the harbour services `1T` and `5T` → `1` and `5`, `9N` → `9`, and
+  `1TH` → `1`. The `H` line stays `H`. Keying filters on the raw `desi` hides these variants
+  whenever a line filter is on.
 - Exclude a message when `route` starts with `2015` or `desi === '15'`.
 - Show `H`-type depot runs (`desi` ends with `H`, or `desi` is exactly `H`) dimmed. A filter
   toggle hides them.
@@ -305,8 +309,10 @@ The *measured* level distribution for trams matches the docs:
   `1001H6` or `1004 4`.
   - *Implemented (milestone 3):* the feed service remembers every `route_id` it has seen per
     line, and a line's filters include those variants too. The page starts in "all lines"
-    mode, so by the time someone narrows it down the common variants are known. The `H` line
-    has no chip; it and variants never seen only show in "all lines" mode.
+    mode, so by the time someone narrows it down the common variants are known. The lettered
+    variants listed above (`LETTERED_VARIANT_ROUTES`: `1001T`, `1005T`, `1009N`, `1010B`) are
+    always in their line's filters, seen or not. The `H` line has no chip; it and other
+    variants never seen only show in "all lines" mode.
   - The subscription changes on the live connection: `SUBSCRIBE` the new filters first, then
     `UNSUBSCRIBE` the old ones, so nothing is missed. Messages for lines no longer followed can
     still arrive in between; the client drops them.

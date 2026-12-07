@@ -94,21 +94,20 @@ export function isDepotRun(desi: string): boolean {
   return desi.endsWith('H');
 }
 
-/** Harbour service uses distinct passenger labels and exact MQTT route IDs. */
-export const HARBOUR_VARIANTS = [
-  { line: '1', desi: '1T', routeId: '1001T' },
-  { line: '5', desi: '5T', routeId: '1005T' },
-] as const;
+/**
+ * GTFS `route_id`s of lettered variants, like the harbour services `1T` and `5T`. MQTT only
+ * matches a route exactly, so a line's filters list these even before any vehicle is seen.
+ */
+export const LETTERED_VARIANT_ROUTES: readonly string[] = ['1001T', '1005T', '1009N', '1010B'];
 
 /**
  * The base line for colours and filters, without changing the displayed passenger label.
- * A depot run like `4H` belongs to line 4, while `H` is a line of its own.
+ * A depot run like `4H` belongs to line 4, and so does a lettered variant like `1T` (or its
+ * depot run `1TH`) to line 1. The `H` line to Ruskeasuo is a line of its own.
  */
 export function lineOf(desi: string): string {
-  return (
-    HARBOUR_VARIANTS.find((variant) => variant.desi === desi)?.line ??
-    (desi.replace(/H$/, '') || desi)
-  );
+  const line = desi.replace(/H$/, '') || desi;
+  return /^\d+[A-Z]$/.test(line) ? line.slice(0, -1) : line;
 }
 
 /** Line order: `1`, `2`, … `13`, then letters like `H`. */

@@ -3,8 +3,8 @@ import { DOCUMENT } from '@angular/common';
 import {
   compareLines,
   Deduplicator,
-  HARBOUR_VARIANTS,
   isInside,
+  LETTERED_VARIANT_ROUTES,
   lineOf,
   parseHfpMessage,
   type TramState,
@@ -217,10 +217,11 @@ export class TramFeedService {
     if (this.lines === null) return tramFilters(levels);
     const routeIds = new Set<string>();
     for (const line of [...this.lines].sort(compareLines)) {
-      routeIds.add(routeIdForLine(line));
+      const base = routeIdForLine(line);
+      routeIds.add(base);
       // MQTT needs the exact variant IDs even before any vehicle has been seen.
-      for (const variant of HARBOUR_VARIANTS) {
-        if (variant.line === line) routeIds.add(variant.routeId);
+      for (const id of LETTERED_VARIANT_ROUTES) {
+        if (id.startsWith(base)) routeIds.add(id);
       }
       for (const id of this.routeIds.get(line) ?? []) routeIds.add(id);
     }
