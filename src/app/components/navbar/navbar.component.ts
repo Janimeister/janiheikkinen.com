@@ -37,7 +37,8 @@ import { NOT_FOUND_PAGE, NOTICES_PAGE, SITE_PAGES } from '../../navigation/page-
           #exploreButton
           type="button"
           class="explore-button brutal-hover brutal-press"
-          (click)="open()"
+          (pointerdown)="lastPointerType = $event.pointerType"
+          (click)="open($event)"
           aria-haspopup="dialog"
           [attr.aria-expanded]="isOpen()"
           aria-controls="explore-launcher"
@@ -58,7 +59,12 @@ import { NOT_FOUND_PAGE, NOTICES_PAGE, SITE_PAGES } from '../../navigation/page-
     >
       <div class="launcher-heading">
         <h2 id="explore-title">{{ i18n.t('explore.title') }}</h2>
-        <button type="button" class="close-button brutal-hover brutal-press" (click)="close()">
+        <button
+          #closeButton
+          type="button"
+          class="close-button brutal-hover brutal-press"
+          (click)="close()"
+        >
           {{ i18n.t('explore.close') }} <span aria-hidden="true">×</span>
         </button>
       </div>
@@ -225,7 +231,10 @@ export class NavbarComponent implements OnDestroy {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('launcher');
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('exploreButton');
+  private readonly closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
   private returnFocus: HTMLElement | null = null;
+  /** Set on pointerdown: Safari/WebKit report a tap's click as `mouse`, but its pointerdown as `touch`. */
+  protected lastPointerType = '';
   private previousOverflow = '';
   readonly isOpen = signal(false);
   readonly query = signal('');
@@ -258,7 +267,8 @@ export class NavbarComponent implements OnDestroy {
       .subscribe(() => this.closeForNavigation());
   }
 
-  open(): void {
+  /** Opens the launcher; a touch tap (`event`) skips focusing search so no on-screen keyboard pops up. */
+  open(event?: MouseEvent): void {
     if (this.isOpen()) return;
     this.returnFocus =
       this.document.activeElement instanceof HTMLElement ? this.document.activeElement : null;
@@ -267,7 +277,8 @@ export class NavbarComponent implements OnDestroy {
     this.previousOverflow = this.document.documentElement.style.overflow;
     this.document.documentElement.style.overflow = 'hidden';
     this.isOpen.set(true);
-    this.search().nativeElement.focus();
+    if (event && this.isTouchTap(event)) this.closeButton().nativeElement.focus();
+    else this.search().nativeElement.focus();
   }
 
   close(): void {
@@ -347,6 +358,15 @@ export class NavbarComponent implements OnDestroy {
     );
     const page = pages[Math.floor(Math.random() * pages.length)];
     if (page) void this.router.navigateByUrl(this.i18n.path('/' + page.path));
+  }
+
+  private isTouchTap(event: MouseEvent): boolean {
+    // Keyboard activation (Enter/Space) clicks with detail 0.
+    if (event.detail === 0) return false;
+    const pointerType = this.lastPointerType || (event as Partial<PointerEvent>).pointerType;
+    if (pointerType) return pointerType === 'touch' || pointerType === 'pen';
+    // A browser that does not report the pointer: go by the main input.
+    return !!this.document.defaultView?.matchMedia?.('(pointer: coarse)').matches;
   }
 
   onScroll(): void {

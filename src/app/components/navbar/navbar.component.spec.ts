@@ -60,6 +60,35 @@ describe('NavbarComponent', () => {
     document.documentElement.style.overflow = '';
   });
 
+  it('does not focus search when opened by a touch tap, so no on-screen keyboard opens', () => {
+    const { fixture, element, component } = setup();
+    const tap = new MouseEvent('click', { detail: 1 });
+    Object.defineProperty(tap, 'pointerType', { value: 'touch' });
+    component.open(tap);
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(element.querySelector('.close-button'));
+    component.close();
+    const click = new MouseEvent('click', { detail: 1 });
+    Object.defineProperty(click, 'pointerType', { value: 'mouse' });
+    component.open(click);
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(element.querySelector('input'));
+    component.close();
+  });
+
+  it('treats a tap as touch when the click reports mouse, as Safari/WebKit do', () => {
+    const { fixture, element } = setup();
+    const trigger = element.querySelector<HTMLButtonElement>('.explore-button')!;
+    const pointerdown = new Event('pointerdown');
+    Object.defineProperty(pointerdown, 'pointerType', { value: 'touch' });
+    trigger.dispatchEvent(pointerdown);
+    const click = new MouseEvent('click', { detail: 1 });
+    Object.defineProperty(click, 'pointerType', { value: 'mouse' });
+    trigger.dispatchEvent(click);
+    fixture.detectChanges();
+    expect(document.activeElement).toBe(element.querySelector('.close-button'));
+  });
+
   it('filters results by keywords and shows a no-results message', () => {
     const { fixture, element, component } = setup();
     component.open();
