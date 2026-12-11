@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { LanguageService } from '../../i18n/language.service';
 import { ChatEngine } from '../chat-engine';
@@ -10,6 +11,7 @@ import { CHAT_BUTTON_CLASS } from './chat-styles';
  */
 @Component({
   selector: 'app-model-panel',
+  imports: [NgTemplateOutlet],
   template: `
     <h2 class="text-lg font-semibold mb-3">{{ i18n.t('chat.modelHeading') }}</h2>
     <p class="text-sm text-text-secondary max-w-2xl">{{ i18n.t('chat.intro') }}</p>
@@ -21,15 +23,10 @@ import { CHAT_BUTTON_CLASS } from './chat-styles';
         }
         @case ('unsupported') {
           <p class="text-sm font-semibold">{{ i18n.t('chat.unsupported') }}</p>
+          <ng-container *ngTemplateOutlet="storedStatus" />
         }
         @case ('idle') {
-          @if (stored(); as stored) {
-            <p class="text-sm font-semibold">
-              {{ i18n.t(engine.downloaded() ? 'chat.onDevice' : 'chat.partial', { size: stored }) }}
-            </p>
-          } @else if (deleted()) {
-            <p class="text-sm font-semibold">{{ i18n.t('chat.deleted') }}</p>
-          }
+          <ng-container *ngTemplateOutlet="storedStatus" />
         }
         @case ('loading') {
           <p class="text-sm font-semibold" id="chat-progress-label">
@@ -68,6 +65,16 @@ import { CHAT_BUTTON_CLASS } from './chat-styles';
         <p class="text-red-400 text-sm mt-2">{{ i18n.t(key) }}</p>
       }
     </div>
+
+    <ng-template #storedStatus>
+      @if (stored(); as stored) {
+        <p class="text-sm font-semibold">
+          {{ i18n.t(engine.downloaded() ? 'chat.onDevice' : 'chat.partial', { size: stored }) }}
+        </p>
+      } @else if (deleted()) {
+        <p class="text-sm font-semibold">{{ i18n.t('chat.deleted') }}</p>
+      }
+    </ng-template>
 
     <div class="flex flex-wrap items-center gap-3 mt-4">
       @if (engine.phase() === 'idle') {

@@ -45,6 +45,7 @@ import type { TramMapData } from '../trams/tram-map.model';
 import { interpolate } from '../trams/tram-motion';
 import { renderTramOverlay } from '../trams/tram-overlay';
 import { parseViewPrefs, PREFS_KEY, type GlyphMode, type ViewPrefs } from '../trams/view-prefs';
+import { injectStorage } from '../storage';
 
 /** How often gliding trams are redrawn in smooth mode: about as often as they report. */
 const FRAME_MS = 500;
@@ -337,7 +338,7 @@ export class TramsPageComponent {
   private readonly toolbar = viewChild(TramToolbarComponent);
   private readonly detailsPanel = viewChild('detailsPanel', { read: ElementRef<HTMLElement> });
   private readonly isBrowser = injectIsBrowser();
-  private readonly storage = this.document.defaultView?.localStorage;
+  private readonly storage = injectStorage();
   private readonly prefs = this.loadPrefs();
 
   protected readonly loadingDots = LOADING_DOTS;
@@ -612,7 +613,7 @@ export class TramsPageComponent {
   /** Storage can be missing or refuse (private windows, blocked site data); defaults do then. */
   private loadPrefs(): ViewPrefs {
     try {
-      return parseViewPrefs(this.storage?.getItem(PREFS_KEY));
+      return parseViewPrefs(this.storage.get(PREFS_KEY));
     } catch {
       return {};
     }
@@ -625,11 +626,8 @@ export class TramsPageComponent {
       smooth: this.feed.smooth(),
       trails: this.trailChoice() ?? undefined,
     };
-    try {
-      this.storage?.setItem(PREFS_KEY, JSON.stringify(prefs));
-    } catch {
-      // Not remembered, then.
-    }
+    // Not remembered when storage refuses, then.
+    this.storage.set(PREFS_KEY, JSON.stringify(prefs));
   }
 
   togglePause(): void {

@@ -78,8 +78,16 @@ export class ChatEngine {
     return this.window?.caches;
   }
 
-  /** Finds out whether the model can run here and what is already stored. Browser only. */
+  /**
+   * Finds out whether the model can run here and what is already stored. Browser only. What is
+   * stored is looked at whenever there is Cache Storage: files kept on a visit when this device
+   * could run the model can still be deleted after it no longer can.
+   */
   async init(): Promise<void> {
+    if (!this.caches) {
+      this._phase.set('unsupported');
+      return;
+    }
     const gpu = this.window?.navigator.gpu;
     let adapter: GPUAdapter | null = null;
     try {
@@ -87,7 +95,8 @@ export class ChatEngine {
     } catch {
       // Treated like a browser without WebGPU.
     }
-    if (!adapter || !this.caches) {
+    if (!adapter) {
+      await this.refreshStored();
       this._phase.set('unsupported');
       return;
     }
@@ -146,12 +155,13 @@ export class ChatEngine {
     if (!this._generating()) this._messages.set([]);
   }
 
-  /** Takes the model out of memory and off the device. */
+  /** Takes the model out of memory and off the device. Running it needs a GPU; this doesn't. */
   async deleteModel(): Promise<void> {
-    if (this._deleting() || this._phase() === 'checking' || this._phase() === 'unsupported') return;
+    if (this._deleting() || this._phase() === 'checking') return;
     this._deleting.set(true);
     this._failure.set(null);
-    this.unload();
+    // Without a GPU nothing is loaded, and the phase must stay `unsupported`.
+    if (this._phase() !== 'unsupported') this.unload();
     try {
       if (this.caches) await deleteModel(this.caches);
     } catch {

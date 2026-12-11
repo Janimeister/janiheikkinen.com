@@ -135,6 +135,128 @@ describe('DeparturesPageComponent', () => {
     ]);
   });
 
+  describe('while a newer query waits to be searched', () => {
+    const PASILA_SEARCH = {
+      data: {
+        stations: [
+          {
+            gtfsId: 'HSL:1000202',
+            name: 'Pasila',
+            code: null,
+            platformCode: null,
+            desc: null,
+            vehicleMode: 'RAIL',
+            routes: [{ shortName: 'I' }],
+          },
+        ],
+        stops: [],
+      },
+    };
+    let releaseKauppa: () => void;
+
+    beforeEach(() => {
+      const kauppaHeld = new Promise<void>((resolve) => (releaseKauppa = resolve));
+      let firstKauppa = true;
+      vi.mocked(fetch).mockImplementation(async (_input, init) => {
+        const body = JSON.parse(String(init?.body));
+        requests.push(body);
+        let payload: unknown = BOARD;
+        if (body.query.includes('query Search')) {
+          payload = body.variables.name === 'pasila' ? PASILA_SEARCH : SEARCH;
+          if (body.variables.name === 'kauppa' && !firstKauppa) await kauppaHeld;
+          if (body.variables.name === 'kauppa') firstKauppa = false;
+        }
+        return new Response(JSON.stringify(payload), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      });
+    });
+
+    function type(page: HTMLElement, text: string) {
+      const input = page.querySelector<HTMLInputElement>('[data-testid="departures-search"]')!;
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      return input;
+    }
+
+    const results = (page: HTMLElement) =>
+      [...page.querySelectorAll('[data-testid="departures-results"] button')].map((button) =>
+        button.textContent!.replace(/\s+/g, ' ').trim(),
+      );
+
+    it('hides the old results and ignores Enter until the new ones arrive', async () => {
+      const harness = await open('/departures');
+      const page = harness.routeNativeElement!;
+      type(page, 'kauppa');
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(results(page).length).toBe(2);
+      });
+
+      const input = type(page, 'pasila');
+      harness.detectChanges();
+      expect(results(page)).toEqual([]);
+      expect(page.textContent).toContain('Searching');
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/departures');
+
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(results(page)).toEqual([expect.stringContaining('Pasila')]);
+      });
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      await vi.waitFor(() =>
+        expect(TestBed.inject(Router).url).toBe('/departures?station=HSL:1000202'),
+      );
+    });
+
+    it('shows nothing from the old query once the field is cleared', async () => {
+      const harness = await open('/departures');
+      const page = harness.routeNativeElement!;
+      type(page, 'kauppa');
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(results(page).length).toBe(2);
+      });
+      const input = type(page, '');
+      harness.detectChanges();
+      expect(results(page)).toEqual([]);
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/departures');
+    });
+
+    it('drops a slow response to an earlier search', async () => {
+      const harness = await open('/departures');
+      const page = harness.routeNativeElement!;
+      type(page, 'kauppa');
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(results(page).length).toBe(2);
+      });
+      // Search again for something else, so the next "kauppa" request is a fresh one.
+      type(page, 'pasila');
+      await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(results(page)).toEqual([expect.stringContaining('Pasila')]);
+      });
+      type(page, 'kauppa');
+      await vi.waitFor(() =>
+        expect(requests.filter((r) => r.variables['name'] === 'kauppa').length).toBe(2),
+      );
+      type(page, 'pasila');
+      await vi.waitFor(() =>
+        expect(requests.filter((r) => r.variables['name'] === 'pasila').length).toBe(2),
+      );
+      releaseKauppa();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      harness.detectChanges();
+      expect(results(page)).toEqual([expect.stringContaining('Pasila')]);
+    });
+  });
+
   it('does not search for fewer than three characters', async () => {
     const harness = await open('/departures');
     const page = harness.routeNativeElement!;

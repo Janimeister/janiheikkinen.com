@@ -135,6 +135,33 @@ test.describe('Departures Page', () => {
     await expect(board.getByRole('heading', { level: 2 })).toHaveText('Pasila');
   });
 
+  test('Enter never opens a result of the previous search', async ({ page }) => {
+    const searched: string[] = [];
+    page.on('request', (request) => {
+      if (!request.url().includes('/api/digitransit')) return;
+      const { query, variables } = request.postDataJSON();
+      if (query.includes('query Search')) searched.push(variables.name);
+    });
+    await mockDigitransit(page);
+    await page.goto('/departures');
+    const search = page.getByTestId('departures-search');
+    const results = page.getByTestId('departures-results').getByRole('button');
+
+    await search.fill('Kamppi');
+    await expect(results).toHaveCount(2);
+    // Replace the query and press Enter before the next search has started.
+    await search.fill('Pasila');
+    await search.press('Enter');
+    await expect(results).toHaveCount(0);
+    await expect(page).toHaveURL(/\/departures$/);
+
+    await expect(results.first()).toContainText('Pasila');
+    expect(searched).toEqual(['Kamppi', 'Pasila']);
+    await expect(page).toHaveURL(/\/departures$/);
+    await search.press('Enter');
+    await expect(page).toHaveURL(/\/departures\?station=HSL:1000202$/);
+  });
+
   test('shows an error card when Digitransit fails', async ({ page }) => {
     await mockDigitransit(page, true);
     await page.goto('/departures?stop=HSL:1130446');
