@@ -110,6 +110,72 @@ describe('NavbarComponent', () => {
     expect(element.querySelectorAll('dialog a')).toHaveLength(13);
   });
 
+  it('suggests pages while typing part of a name, best match first, with the match marked', () => {
+    const { fixture, element, component } = setup();
+    component.open();
+    const search = element.querySelector('input')!;
+    expect(search.getAttribute('role')).toBe('combobox');
+    expect(search.getAttribute('aria-expanded')).toBe('false');
+    search.value = 'sn';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const options = [...element.querySelectorAll('[role="listbox"] [role="option"]')];
+    expect(options[0].getAttribute('href')).toBe('/snake');
+    expect(options[0].querySelector('mark')?.textContent).toBe('Sn');
+    expect(options[0].querySelector('strong')?.textContent).toBe('Snake Game');
+    expect(options[0].getAttribute('aria-selected')).toBe('true');
+    expect(element.querySelector('app-page-directory')).toBeNull();
+    expect(search.getAttribute('aria-expanded')).toBe('true');
+    expect(search.getAttribute('aria-activedescendant')).toBe(options[0].id);
+  });
+
+  it('moves through suggestions with the arrow keys and opens one with Enter', async () => {
+    const { fixture, element, component } = setup();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    component.open();
+    const search = element.querySelector('input')!;
+    search.value = 's';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const press = (key: string) => {
+      const event = new KeyboardEvent('keydown', { key, cancelable: true });
+      search.dispatchEvent(event);
+      fixture.detectChanges();
+      return event;
+    };
+    const options = () => [...element.querySelectorAll('[role="option"]')];
+    expect(press('ArrowDown').defaultPrevented).toBe(true);
+    expect(options()[1].getAttribute('aria-selected')).toBe('true');
+    expect(search.getAttribute('aria-activedescendant')).toBe(options()[1].id);
+    press('ArrowUp');
+    press('ArrowUp');
+    // Up from the first suggestion wraps to the last.
+    expect(options().at(-1)?.getAttribute('aria-selected')).toBe('true');
+    press('ArrowDown');
+    press('ArrowDown');
+    const second = options()[1].getAttribute('href');
+    expect(press('Enter').defaultPrevented).toBe(true);
+    expect(navigate).toHaveBeenCalledWith(second);
+    expect(component.isOpen()).toBe(false);
+  });
+
+  it('starts again from the best match when the search changes, and ignores Enter when empty', () => {
+    const { fixture, element, component } = setup();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    component.open();
+    const search = element.querySelector('input')!;
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(navigate).not.toHaveBeenCalled();
+    component.onSearch('s');
+    component.activeIndex.set(2);
+    component.onSearch('sn');
+    fixture.detectChanges();
+    expect(component.activeIndex()).toBe(0);
+    search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    expect(navigate).toHaveBeenCalledWith('/snake');
+  });
+
   it('reacts to language changes in labels, groups, and search', async () => {
     const { fixture, element, component } = setup();
     component.open();
@@ -117,7 +183,7 @@ describe('NavbarComponent', () => {
     component.query.set('eläin');
     fixture.detectChanges();
     expect(element.querySelector('.explore-button')?.textContent).toContain('Tutustu');
-    expect(element.querySelector('dialog h3')?.textContent).toBe('Pelit');
+    expect(element.querySelector('dialog .group')?.textContent).toBe('Pelit');
     expect(element.querySelectorAll('dialog a')).toHaveLength(1);
     expect(element.querySelector('dialog a')?.getAttribute('href')).toBe('/fi/pet');
     expect(element.querySelector('nav a.logo')?.getAttribute('href')).toBe('/fi');

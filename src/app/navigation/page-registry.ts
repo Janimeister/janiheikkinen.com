@@ -212,22 +212,3 @@ export const NOT_FOUND_PAGE = {
   metaKey: 'meta.home',
   noindex: true,
 } as const satisfies PageMeta;
-
-export function findPageGroups(query: string, translate: (key: TranslationKey) => string) {
-  const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
-  return PAGE_GROUPS.map((group) => ({
-    ...group,
-    pages: SITE_PAGES.filter((page) => {
-      const searchable = [
-        page.path,
-        translate(page.labelKey),
-        translate(page.descriptionKey),
-        translate(page.keywordsKey),
-        translate(group.labelKey),
-      ]
-        .join(' ')
-        .toLocaleLowerCase();
-      return page.group === group.id && words.every((word) => searchable.includes(word));
-    }),
-  })).filter((group) => group.pages.length > 0);
-}

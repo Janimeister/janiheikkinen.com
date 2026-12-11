@@ -9,6 +9,7 @@ export const FI_TRANSLATIONS = {
   'explore.search': 'Etsi sivu',
   'explore.placeholder': 'Kokeile lajittelua, säätä tai pelejä…',
   'explore.surprise': 'Yllätä minut',
+  'explore.suggestions': 'Ehdotetut sivut',
   'explore.results': '{count} hakua vastaavaa sivua',
   'explore.noResults': 'Sivuja ei löytynyt. Kokeile toista hakua.',
   'explore.everyday': 'Arki',
