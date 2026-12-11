@@ -173,6 +173,18 @@ test.describe('Explore navigation', () => {
     ).toBe(true);
   });
 
+  test.describe('on a touch screen', () => {
+    test.use({ hasTouch: true });
+
+    test('does not open the on-screen keyboard when tapping Explore', async ({ page }) => {
+      await page.getByRole('button', { name: 'Explore', exact: true }).tap();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole('button', { name: /Close/ })).toBeFocused();
+      await expect(dialog.getByRole('searchbox')).not.toBeFocused();
+    });
+  });
+
   test('homepage cards expose all destinations and use normal links', async ({ page }) => {
     await page.goto('/');
     const directory = page.locator('app-home app-page-directory');
