@@ -37,6 +37,7 @@ import { NOT_FOUND_PAGE, NOTICES_PAGE, SITE_PAGES } from '../../navigation/page-
           #exploreButton
           type="button"
           class="explore-button brutal-hover brutal-press"
+          (pointerdown)="lastPointerType = $event.pointerType"
           (click)="open($event)"
           aria-haspopup="dialog"
           [attr.aria-expanded]="isOpen()"
@@ -232,6 +233,8 @@ export class NavbarComponent implements OnDestroy {
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('exploreButton');
   private readonly closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
   private returnFocus: HTMLElement | null = null;
+  /** Set on pointerdown: Safari/WebKit report a tap's click as `mouse`, but its pointerdown as `touch`. */
+  protected lastPointerType = '';
   private previousOverflow = '';
   readonly isOpen = signal(false);
   readonly query = signal('');
@@ -358,13 +361,12 @@ export class NavbarComponent implements OnDestroy {
   }
 
   private isTouchTap(event: MouseEvent): boolean {
-    const pointerType = (event as Partial<PointerEvent>).pointerType;
-    if (pointerType === 'touch' || pointerType === 'pen') return true;
-    if (pointerType === 'mouse') return false;
-    // Keyboard activation or a browser that does not report the pointer: go by the main input.
-    return (
-      event.detail > 0 && !!this.document.defaultView?.matchMedia?.('(pointer: coarse)').matches
-    );
+    // Keyboard activation (Enter/Space) clicks with detail 0.
+    if (event.detail === 0) return false;
+    const pointerType = this.lastPointerType || (event as Partial<PointerEvent>).pointerType;
+    if (pointerType) return pointerType === 'touch' || pointerType === 'pen';
+    // A browser that does not report the pointer: go by the main input.
+    return !!this.document.defaultView?.matchMedia?.('(pointer: coarse)').matches;
   }
 
   onScroll(): void {
