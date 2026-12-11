@@ -19,6 +19,7 @@ export const EN_TRANSLATIONS = {
   'explore.search': 'Find a page',
   'explore.placeholder': 'Try sorting, weather or games…',
   'explore.surprise': 'Surprise me',
+  'explore.suggestions': 'Suggested pages',
   'explore.results': '{count} matching pages',
   'explore.noResults': 'No matching pages. Try another search.',
   'explore.everyday': 'Everyday',

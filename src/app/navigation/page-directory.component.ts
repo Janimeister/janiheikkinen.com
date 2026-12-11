@@ -1,14 +1,25 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LanguageService } from '../i18n/language.service';
-import { findPageGroups } from './page-registry';
+import { PAGE_GROUPS, SITE_PAGES } from './page-registry';
+
+/** A plain click follows the link here; a modified one opens a new tab or window instead. */
+export function opensInPlace(event: MouseEvent): boolean {
+  return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+}
+
+/** Every launcher page under its category, in registry order. */
+export const PAGE_DIRECTORY = PAGE_GROUPS.map((group) => ({
+  ...group,
+  pages: SITE_PAGES.filter((page) => page.group === group.id),
+}));
 
 @Component({
   selector: 'app-page-directory',
   imports: [RouterLink, RouterLinkActive],
   template: `
     <div class="page-groups">
-      @for (group of groups(); track group.id) {
+      @for (group of groups; track group.id) {
         <section>
           <h3>{{ i18n.t(group.labelKey) }}</h3>
           <ul>
@@ -39,13 +50,6 @@ import { findPageGroups } from './page-registry';
         </section>
       }
     </div>
-    @if (query().trim()) {
-      <p role="status">
-        {{
-          i18n.t(resultCount() ? 'explore.results' : 'explore.noResults', { count: resultCount() })
-        }}
-      </p>
-    }
   `,
   styles: `
     .page-groups {
@@ -92,9 +96,6 @@ import { findPageGroups } from './page-registry';
       font-size: 0.8rem;
       overflow-wrap: anywhere;
     }
-    p {
-      margin-top: 1rem;
-    }
     @media (max-width: 540px) {
       .page-groups {
         grid-template-columns: 1fr;
@@ -104,23 +105,10 @@ import { findPageGroups } from './page-registry';
 })
 export class PageDirectoryComponent {
   protected readonly i18n = inject(LanguageService);
-  readonly query = input('');
   readonly selected = output<void>();
-  readonly groups = computed(() => findPageGroups(this.query(), (key) => this.i18n.t(key)));
-  readonly resultCount = computed(() =>
-    this.groups().reduce((count, group) => count + group.pages.length, 0),
-  );
+  protected readonly groups = PAGE_DIRECTORY;
 
   onSelect(event: MouseEvent): void {
-    // Preserve the launcher when a link is opened in a new tab/window.
-    if (
-      event.button === 0 &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.shiftKey &&
-      !event.altKey
-    ) {
-      this.selected.emit();
-    }
+    if (opensInPlace(event)) this.selected.emit();
   }
 }

@@ -82,19 +82,19 @@ test.describe('Explore navigation', () => {
     const open = page.getByRole('button', { name: 'Explore', exact: true });
     await open.click();
     const dialog = page.getByRole('dialog');
-    const search = dialog.getByRole('searchbox', { name: 'Find a page' });
+    const search = dialog.getByRole('combobox', { name: 'Find a page' });
     await expect(search).toBeFocused();
     await expect(dialog.locator('[aria-current="page"]')).toHaveAttribute('href', '/sorting');
-    for (const term of ['Weather', 'forecast', 'temperature']) {
+    for (const term of ['Weath', 'forecast', 'temperature']) {
       await search.fill(term);
-      await expect(dialog.getByRole('link')).toHaveCount(1);
-      await expect(dialog.getByRole('link')).toHaveAttribute('href', '/weather');
+      await expect(dialog.getByRole('option')).toHaveCount(1);
+      await expect(dialog.getByRole('option')).toHaveAttribute('href', '/weather');
     }
     await search.fill('not-a-page');
     await expect(dialog.getByRole('status')).toHaveText('No matching pages. Try another search.');
-    await expect(dialog.getByRole('link')).toHaveCount(0);
+    await expect(dialog.getByRole('option')).toHaveCount(0);
     await search.fill('games');
-    await expect(dialog.getByRole('link')).toHaveCount(2);
+    await expect(dialog.getByRole('option')).toHaveCount(2);
     await dialog.locator('a[href="/snake"]').click();
     await expect(page).toHaveURL(/\/snake$/);
     await expect(dialog).not.toBeVisible();
@@ -108,13 +108,43 @@ test.describe('Explore navigation', () => {
     await expect(page.locator('.current-location')).toHaveText('Sorting Algorithms');
   });
 
+  test('suggests pages from part of a name and opens one from the keyboard', async ({ page }) => {
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog');
+    const search = dialog.getByRole('combobox', { name: 'Find a page' });
+    await expect(search).toBeFocused();
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+    await page.keyboard.type('pa');
+    const suggestions = dialog.getByRole('listbox', { name: 'Suggested pages' });
+    await expect(search).toHaveAttribute('aria-expanded', 'true');
+    // "Pathfinding" starts with what was typed, so it comes before "Departures".
+    await expect(suggestions.getByRole('option').first()).toHaveAttribute('href', '/pathfinding');
+    await expect(suggestions.getByRole('option').first().locator('mark')).toHaveText('Pa');
+    await expect(suggestions.getByRole('option', { selected: true })).toHaveAttribute(
+      'href',
+      '/pathfinding',
+    );
+    await page.keyboard.press('ArrowDown');
+    const second = suggestions.getByRole('option').nth(1);
+    await expect(second).toHaveAttribute('aria-selected', 'true');
+    await expect(search).toHaveAttribute(
+      'aria-activedescendant',
+      (await second.getAttribute('id'))!,
+    );
+    const href = await second.getAttribute('href');
+    await expect(search).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog).not.toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+  });
+
   test('contains keyboard focus, supports shortcuts and restores the opener', async ({ page }) => {
     const opener = page.getByRole('button', { name: 'Start', exact: true });
     await opener.focus();
     await page.keyboard.press('Control+k');
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('searchbox')).toBeFocused();
+    await expect(dialog.getByRole('combobox', { name: 'Find a page' })).toBeFocused();
     // Cycle beyond the complete set of modal controls in both directions.
     for (const key of ['Tab', 'Shift+Tab']) {
       for (let i = 0; i < 13; i++) {
@@ -143,8 +173,8 @@ test.describe('Explore navigation', () => {
   test('does not pass launcher keystrokes to the Snake game', async ({ page }) => {
     await page.goto('/snake');
     await page.getByRole('button', { name: 'Explore', exact: true }).click();
-    await page.getByRole('searchbox').press('Enter');
-    await page.getByRole('searchbox').press('ArrowDown');
+    await page.getByRole('combobox', { name: 'Find a page' }).press('Enter');
+    await page.getByRole('combobox', { name: 'Find a page' }).press('ArrowDown');
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('snake-start-btn')).toBeVisible();
   });
@@ -162,9 +192,9 @@ test.describe('Explore navigation', () => {
     expect(box?.width).toBe(320);
     expect(box?.height).toBe(640);
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    await page.getByRole('searchbox', { name: 'Etsi sivu' }).fill('  ELÄIN  ');
-    await expect(dialog.getByRole('link')).toHaveCount(1);
-    await dialog.getByRole('link').click();
+    await page.getByRole('combobox', { name: 'Etsi sivu' }).fill('  ELÄIN  ');
+    await expect(dialog.getByRole('option')).toHaveCount(1);
+    await dialog.getByRole('option').click();
     await expect(page).toHaveURL(/\/fi\/pet$/);
     await expect(page.locator('h1')).toHaveText('Virtuaalilemmikki');
     await expect(page.getByRole('button', { name: 'Tutustu', exact: true })).toBeFocused();
@@ -181,7 +211,7 @@ test.describe('Explore navigation', () => {
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
       await expect(dialog.getByRole('button', { name: /Close/ })).toBeFocused();
-      await expect(dialog.getByRole('searchbox')).not.toBeFocused();
+      await expect(dialog.getByRole('combobox', { name: 'Find a page' })).not.toBeFocused();
     });
   });
 
@@ -213,8 +243,8 @@ test.describe('Explore navigation', () => {
     for (const width of [1280, 375]) {
       await page.setViewportSize({ width, height: 812 });
       await page.getByRole('button', { name: 'Explore', exact: true }).click();
-      for (const query of ['', 'not-a-page']) {
-        await page.getByRole('searchbox').fill(query);
+      for (const query of ['', 'se', 'not-a-page']) {
+        await page.getByRole('combobox', { name: 'Find a page' }).fill(query);
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze();
