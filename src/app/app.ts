@@ -9,11 +9,12 @@ import { CookieNoticeComponent } from './components/cookie-notice/cookie-notice.
   imports: [RouterOutlet, NavbarComponent, FooterComponent, CookieNoticeComponent],
   template: `
     <app-navbar />
+    <!-- In the flow before the page, so it is reached right after the header and covers nothing. -->
+    <app-cookie-notice />
     <main class="flex-1 flex flex-col">
       <router-outlet />
     </main>
     <app-footer />
-    <app-cookie-notice />
   `,
   styles: `
     :host {

@@ -130,8 +130,10 @@ export function uvColor(uv: number): string {
 
 /** "9h 5m", or "9 t 5 min" in Finnish. */
 export function formatDuration(seconds: number, language: string): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.round((seconds % 3600) / 60);
+  // Round the whole duration first, so 59.5 minutes carries into the next hour, not "60m".
+  const minutes = Math.round(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
   return language === 'fi' ? `${h} t ${m} min` : `${h}h ${m}m`;
 }
 

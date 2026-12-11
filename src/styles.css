@@ -53,6 +53,22 @@
 /* ── Base ── */
 html {
   scroll-behavior: smooth;
+  /* Whatever is scrolled to, focused controls included, stays clear of the fixed header. */
+  scroll-padding-top: 5rem;
+}
+/* Where the header wraps onto a second row (see the navbar). */
+@media (max-width: 640px) {
+  html {
+    scroll-padding-top: 7rem;
+  }
+}
+
+/* Every page carries the privacy note; the script in index.html shows it until it is dismissed. */
+app-cookie-notice > aside {
+  display: none;
+}
+html.privacy-note-unread app-cookie-notice > aside {
+  display: block;
 }
 
 body {
@@ -125,6 +141,7 @@ h3 {
 .marker {
   position: relative;
   display: inline-block;
+  max-width: 100%;
   isolation: isolate;
 }
 .marker::before {

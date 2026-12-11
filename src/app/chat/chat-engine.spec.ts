@@ -87,6 +87,34 @@ describe('ChatEngine', () => {
     expect(engine.phase()).toBe('unsupported');
   });
 
+  it('still finds and deletes a stored model after losing WebGPU', async () => {
+    caches.put(MODEL_CACHE, WEIGHTS, 500);
+    setGpu(null);
+
+    await engine.init();
+
+    expect(engine.phase()).toBe('unsupported');
+    expect(engine.stored()?.bytes).toBe(500);
+
+    await engine.deleteModel();
+
+    expect(engine.phase()).toBe('unsupported');
+    expect(engine.stored()).toBeNull();
+    expect(await caches.has(MODEL_CACHE)).toBe(false);
+    expect(workers).toHaveLength(0);
+  });
+
+  it('cannot load the model without WebGPU, even when it is stored', async () => {
+    caches.put(MODEL_CACHE, WEIGHTS, 500);
+    setGpu(null);
+    await engine.init();
+
+    engine.load();
+
+    expect(workers).toHaveLength(0);
+    expect(engine.phase()).toBe('unsupported');
+  });
+
   it('starts idle with nothing stored and nothing downloaded', async () => {
     expect(engine.phase()).toBe('checking');
 

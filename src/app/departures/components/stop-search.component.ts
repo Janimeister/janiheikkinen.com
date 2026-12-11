@@ -158,9 +158,10 @@ export class StopSearchComponent {
   protected readonly suggestions = SUGGESTIONS;
   protected readonly searchMaxLength = SEARCH_MAX_LENGTH;
 
-  /** Enter in the search field picks the first result. */
+  /** Enter in the search field picks the first result, if it is a result for what the field says. */
   protected pickFirst(): void {
     const results = this.results();
+    if (this.query().trim() !== this.searchTerm()) return;
     if (Array.isArray(results) && results.length) this.chosen.emit(results[0]);
   }
 
