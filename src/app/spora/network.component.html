@@ -1,0 +1,86 @@
+<svg viewBox="0 0 720 448" class="block w-full font-sans" aria-hidden="true" stroke="currentColor">
+  <image href="/spora.svg" width="720" height="448" />
+  @for (edge of edges; track $index) {
+    <g [attr.transform]="'translate(' + edge.from.x + ' ' + edge.from.y + ')'">
+      @for (width of [10, 4]; track width) {
+        <line
+          [attr.x2]="edge.to.x - edge.from.x"
+          [attr.y2]="edge.to.y - edge.from.y"
+          [attr.stroke-width]="width"
+          [attr.stroke]="width === 10 ? 'currentColor' : 'var(--color-bg-card)'"
+        />
+      }
+    </g>
+  }
+  @for (stop of view().stops; track $index) {
+    @if (stop.queued) {
+      <line
+        [attr.x1]="view().origin.x"
+        [attr.y1]="view().origin.y"
+        [attr.x2]="stop.x"
+        [attr.y2]="stop.y"
+        stroke="var(--color-pop-yellow)"
+        stroke-width="6"
+        stroke-dasharray="14 5"
+      />
+    }
+  }
+  @for (stop of view().stops; track $index) {
+    <g [attr.transform]="'translate(' + stop.x + ' ' + stop.y + ')'" stroke-width="3">
+      <circle
+        r="17"
+        [attr.fill]="
+          stop.here || stop.queued
+            ? 'var(--color-pop-yellow)'
+            : stop.selectable
+              ? 'var(--color-pop-lime)'
+              : 'var(--color-bg-card)'
+        "
+      />
+      <text y="7" text-anchor="middle" stroke="none" font-size="21" font-weight="bold">
+        {{ stop.waiting }}
+      </text>
+      <rect
+        [attr.x]="-(stop.name.length * 6 + 10)"
+        y="21"
+        [attr.width]="stop.name.length * 12 + 20"
+        height="32"
+        [attr.fill]="stop.here || stop.queued ? 'var(--color-pop-yellow)' : 'var(--color-bg-card)'"
+      />
+      <text y="45" text-anchor="middle" stroke="none" font-size="23" font-weight="bold">
+        {{ stop.name }}
+      </text>
+    </g>
+  }
+  @for (tram of view().trams; track $index) {
+    @if (tram.visible) {
+      <g
+        [attr.transform]="
+          'translate(' + tram.x + ' ' + (tram.y - 20) + ') scale(' + (tram.player ? 1 : 0.83) + ')'
+        "
+        stroke-width="3"
+        stroke-linejoin="round"
+      >
+        <path d="M-9-29L0-38L9-29M-11-38H11" fill="none" />
+        <path d="M-34-25L-29-30H27L33-24V-3H-34Z" [attr.fill]="tram.color" />
+        <path d="M-33-23H-18V-13H-33M32-23H18V-13H32" fill="var(--color-bg-card)" />
+        <path d="M-27-1h12M15-1h12" stroke-width="5" />
+        <text y="-9" font-size="22" font-weight="bold" text-anchor="middle" stroke="none">
+          {{ $index + 1 }}
+        </text>
+      </g>
+    }
+  }
+</svg>
+@for (stop of view().stops; track $index) {
+  @if (stop.selectable) {
+    <button
+      type="button"
+      class="absolute w-[21%] h-[18%] cursor-pointer hover:outline-2 outline-ink"
+      [style.left.%]="stop.x / 7.2 - 10.5"
+      [style.top.%]="stop.y / 4.48 - 5"
+      [attr.aria-label]="stop.name"
+      (click)="selectStop.emit($index)"
+    ></button>
+  }
+}

@@ -6,6 +6,8 @@ for (const route of [
   { path: '/third-party-notices', status: 200, selector: 'h1', text: 'Third-Party Notices' },
   // The committed map asset must ship with the build; live trams are never required.
   { path: '/trams', status: 200, selector: '[data-testid="tram-map"]', text: 'KALLIO' },
+  { path: '/spora', status: 200, selector: 'app-spora-network', text: 'Pasila' },
+  { path: '/fi/spora', status: 200, selector: 'app-spora-network', text: 'Asema' },
   // Finnish pages are files of their own, under /fi.
   { path: '/fi/', status: 200, selector: 'app-home h2', text: 'Mitä haluat tutkia?' },
   { path: '/fi/weather', status: 200, selector: 'h1', text: 'Sääolosuhteet' },

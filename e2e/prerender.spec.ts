@@ -15,6 +15,8 @@ const PAGES = [
   '/ascii',
   '/chat',
   '/snake',
+  '/spora',
+  '/fi/spora',
   '/pet',
   '/sorting',
   '/searching',
