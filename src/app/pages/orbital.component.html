@@ -1,0 +1,206 @@
+@let plan = phase() === 'plan';
+@let done = phase() === 'end';
+@let paused = phase() === 'paused';
+@let m = mission();
+@let won = done && flight().outcome === 'docked';
+<section class="relative max-w-6xl mx-auto px-3 sm:px-6 pt-28 pb-16">
+  <app-page-header titleKey="orbital.title" subtitleKey="orbital.subtitle" marker="sky" />
+  <div #panel class="brutal-border brutal-shadow bg-bg-card">
+    <div
+      class="flex flex-wrap justify-between items-center gap-2 px-3 py-2 bg-ink text-bg-card font-mono font-bold"
+    >
+      <span>{{ i18n.t('orbital.mission') }} 0{{ index() + 1 }} · {{ i18n.t(names[m.name]) }}</span>
+      <span class="text-pop-yellow">★ {{ total() }} / {{ missions.length * 3 }}</span>
+    </div>
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_21rem]">
+      <div class="min-w-0 lg:border-r-2 border-ink">
+        <div class="stats">
+          <div class="bg-pop-yellow">
+            {{ i18n.t('orbital.gates')
+            }}<strong data-testid="orbital-gates"
+              >{{ current().passed }} / {{ m.gates.length }}</strong
+            >
+          </div>
+          <div>
+            {{ i18n.t('orbital.time')
+            }}<strong data-testid="orbital-time">{{ seconds() }} s</strong>
+          </div>
+          <div class="bg-pop-sky">
+            {{ i18n.t('orbital.velocity') }}<strong>{{ velocity() }}</strong>
+          </div>
+        </div>
+        <canvas
+          #canvas
+          width="1600"
+          height="960"
+          class="block w-full"
+          role="img"
+          [class.aiming]="plan"
+          [attr.aria-label]="
+            i18n.t('orbital.chart', { name: i18n.t(names[m.name]), count: m.gates.length })
+          "
+          (pointerdown)="startDrag($event)"
+          (pointermove)="move($event)"
+          (lostpointercapture)="release()"
+        ></canvas>
+        <div
+          class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 py-2 font-bold text-sm border-t-2"
+        >
+          <span><i class="bg-pop-yellow"></i>{{ i18n.t('orbital.gate') }}</span>
+          <span><i class="bg-pop-lime"></i>{{ i18n.t('orbital.station') }}</span>
+          @if (plan) {
+            <span><i class="bg-pop-sky"></i>{{ i18n.t('orbital.handle') }}</span>
+            @if (previous()) {
+              <span><i class="bg-line-6"></i>{{ i18n.t('orbital.last') }}</span>
+            }
+          }
+        </div>
+      </div>
+      <div class="flex flex-col gap-3 p-3 sm:p-4 border-t-2 lg:border-t-0 min-w-0">
+        @if (plan) {
+          <h2 class="text-xl">{{ i18n.t('orbital.plan') }}</h2>
+          <p class="text-sm">{{ i18n.t(briefs[m.name]) }}</p>
+          @for (c of controls; track c.key) {
+            @let value = aim()[c.key];
+            @let label = i18n.t(c.name);
+            <div>
+              <label class="font-bold flex justify-between mb-1" [for]="c.key"
+                >{{ label
+                }}<span class="font-mono"
+                  >{{ value }}{{ c.key === 'angle' ? '°' : '' }}</span
+                ></label
+              >
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  class="step"
+                  [disabled]="value === c.min"
+                  [attr.aria-label]="i18n.t('orbital.less', { label })"
+                  (click)="adjust(c.key, value - 1)"
+                >
+                  −
+                </button>
+                <input
+                  #slider
+                  class="min-w-0 w-full accent-ink cursor-pointer"
+                  [id]="c.key"
+                  type="range"
+                  [min]="c.min"
+                  [max]="c.max"
+                  [value]="value"
+                  (input)="adjust(c.key, slider.valueAsNumber)"
+                />
+                <button
+                  type="button"
+                  class="step"
+                  [disabled]="value === c.max"
+                  [attr.aria-label]="i18n.t('orbital.more', { label })"
+                  (click)="adjust(c.key, value + 1)"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          }
+          <label class="flex gap-2 items-center font-bold cursor-pointer">
+            <input
+              type="checkbox"
+              class="w-5 h-5 accent-ink"
+              [checked]="extended()"
+              (change)="extended.set(!extended())"
+            />
+            {{ i18n.t('orbital.preview') }}
+          </label>
+          <div aria-live="polite" class="text-sm font-bold">
+            @if (extended()) {
+              {{ i18n.t('orbital.forecast') }} · {{ flight().samples.at(-1)?.passed }} /
+              {{ m.gates.length }} · {{ i18n.t(outcomes[flight().outcome]) }}
+            }
+          </div>
+          <div class="flex items-center gap-3 text-sm">
+            <span aria-hidden="true" class="text-lg tracking-wider bg-pop-yellow px-2 border-2"
+              >★★★</span
+            >
+            {{ i18n.t('orbital.par', { speed: m.par }) }}
+          </div>
+          <button type="button" class="bg-pop-lime mt-auto" (click)="launch()">
+            {{ i18n.t('orbital.launch') }}
+          </button>
+          <button type="button" [attr.aria-expanded]="hint()" (click)="hint.set(!hint())">
+            {{ i18n.t(hint() ? 'orbital.hide' : 'orbital.show') }}
+          </button>
+          @if (hint()) {
+            <p class="font-mono text-sm">
+              {{ i18n.t('orbital.example', { angle: m.example.angle, speed: m.example.speed }) }}
+            </p>
+          }
+        } @else {
+          <div role="status">
+            <h2 class="text-xl">
+              {{
+                i18n.t(
+                  done ? outcomes[flight().outcome] : paused ? 'orbital.paused' : 'orbital.flying'
+                )
+              }}
+            </h2>
+            @if (won) {
+              <p class="text-2xl tracking-widest mt-2">
+                <span aria-hidden="true"
+                  >{{ '★'.repeat(earned()) }}{{ '☆'.repeat(3 - earned()) }}</span
+                ><span class="sr-only">{{ i18n.t('orbital.rating', { count: earned() }) }}</span>
+              </p>
+              @if (complete()) {
+                <p class="font-bold mt-2">{{ i18n.t('orbital.all') }}</p>
+              }
+            }
+          </div>
+          <div class="flex justify-between font-mono text-sm border-y-2 py-2">
+            <span>{{ i18n.t('orbital.angle') }} {{ aim().angle }}°</span
+            ><span>{{ i18n.t('orbital.power') }} {{ aim().speed }}</span>
+          </div>
+          @if (done) {
+            <p>{{ i18n.t(won ? 'orbital.par' : 'orbital.retryTip', { speed: m.par }) }}</p>
+            @if (won) {
+              <button type="button" class="bg-pop-lime" (click)="select(nextIndex())">
+                {{ i18n.t('orbital.next') }}
+              </button>
+            }
+            <button type="button" [class.bg-pop-yellow]="!won" (click)="reset()">
+              {{ i18n.t('orbital.retry') }}
+            </button>
+          } @else {
+            <p>{{ i18n.t(briefs[m.name]) }}</p>
+            <button type="button" class="bg-pop-yellow" (click)="paused ? launch() : pause()">
+              {{ i18n.t(paused ? 'orbital.resume' : 'orbital.pause') }}
+            </button>
+            <button type="button" (click)="finish()">{{ i18n.t('orbital.skip') }}</button>
+            <button type="button" (click)="reset()">{{ i18n.t('orbital.abort') }}</button>
+          }
+        }
+      </div>
+    </div>
+  </div>
+  <h2 class="text-xl mt-7 mb-3">{{ i18n.t('orbital.missions') }}</h2>
+  <div class="grid grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3">
+    @for (item of missions; track item.name) {
+      <button
+        type="button"
+        class="mission"
+        [class.bg-pop-sky]="index() === $index"
+        [disabled]="!plan && !done"
+        [attr.aria-pressed]="index() === $index"
+        (click)="select($index)"
+      >
+        <span>{{ i18n.t(names[item.name]) }}</span>
+        <span aria-hidden="true" class="block tracking-widest"
+          >{{ '★'.repeat(stars()[$index]) }}{{ '☆'.repeat(3 - stars()[$index]) }}</span
+        >
+        <span class="sr-only">{{ i18n.t('orbital.rating', { count: stars()[$index] }) }}</span>
+      </button>
+    }
+  </div>
+  <div class="grid sm:grid-cols-2 gap-4 mt-6 text-sm">
+    <p>{{ i18n.t('orbital.controls') }}</p>
+    <p>{{ i18n.t('orbital.scoring') }}</p>
+  </div>
+</section>

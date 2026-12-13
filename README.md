@@ -45,6 +45,7 @@ src/app/
 │   ├── github.component.ts      # GitHub activity (GitHub REST API)
 │   ├── ascii.component.ts       # Procedural ASCII art generator
 │   ├── chat.component.ts        # AI chat with a model that runs in the browser
+│   ├── orbital.component.ts     # Satellite flight game
 │   ├── evolution.component.ts   # Pixel meadow survival game
 │   ├── spora.component.ts       # Daily Helsinki tram game
 │   ├── snake.component.ts       # Classic Snake game
@@ -65,6 +66,7 @@ src/app/
 ├── sorting/                  # Sorting algorithms, metadata and event generators
 ├── searching/                # Search algorithms and event generators
 ├── pathfinding/              # Weighted grid algorithms and event generators
+├── orbital/                  # Flight model, missions and canvas chart
 ├── evolution/                # Inheritance, foraging, seasons and pixel art renderer
 ├── spora/                    # Timetable simulation, replay format and SVG network
 ├── trams/                    # Tram map grid, ASCII rasteriser, MQTT client, HFP parsing and live feed
@@ -202,6 +204,15 @@ The `/ascii` page procedurally generates ASCII art using eight algorithms:
 - **Island Contours** — a height field shaped with three radial quadratic/parabolic falloff island bumps plus layered sine noise, rendered as a topographic map: contour lines are detected by comparing each cell's elevation band against its neighbours, and each band is drawn with an elevation-appropriate character.
 
 Characters reveal via a smooth radial wave animation from centre outward. Each generation uses a random seed for unique results.
+
+## Orbital
+
+Open `/orbital` or `/fi/orbital` under **Play**. Launch a satellite through the numbered rings in order and reach the station within 14 seconds. All six missions are available from the start.
+
+- Drag on the chart to set angle and speed. Fine-tune with the sliders, arrow keys or step buttons. The dotted path covers two seconds by default. **Preview full path** predicts the result, and **Adjust launch** keeps the previous flight visible for comparison.
+- A successful flight earns three stars at or below the mission’s target launch speed, two within 25 units above it and one at higher speeds. Only the best ratings are saved in the browser (`orbital-stars`). You can play with storage disabled.
+
+The preview and animation share one trajectory computed at 120 steps per second with velocity Verlet integration. Planets stay fixed and moons follow circular orbits. Both pull the satellite with inverse-square gravity in game units. Each retry starts at the same moon phase.
 
 ## Evolution.exe
 

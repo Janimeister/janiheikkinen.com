@@ -174,6 +174,7 @@ test.describe('Without browser storage', () => {
       ['/snake', 'Snake Game'],
       ['/spora', 'SPORA'],
       ['/evolution', 'Evolution.exe'],
+      ['/orbital', 'Orbital'],
     ] as const;
     for (const [path, heading] of pages) {
       await page.goto(path);
