@@ -1,8 +1,8 @@
-import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { LanguageService } from '../i18n/language.service';
 import type { TranslationKey } from '../i18n/translations';
 import { cheapestRun, nextTimeOfDay, type PriceSlot } from './cheapest-run';
+import { injectStorage } from '../storage';
 
 interface Appliance {
   id: string;
@@ -200,7 +200,7 @@ const OPTION_CLASS =
 })
 export class RunPlannerComponent {
   protected readonly i18n = inject(LanguageService);
-  private readonly storage = inject(DOCUMENT).defaultView?.localStorage;
+  private readonly storage = injectStorage();
 
   /** Sorted price slots. */
   readonly slots = input.required<readonly PriceSlot[]>();
@@ -287,11 +287,8 @@ export class RunPlannerComponent {
     const after = change(before);
     if (after === before) return;
     this.prefs.set(after);
-    try {
-      this.storage?.setItem(PREFS_KEY, JSON.stringify(after));
-    } catch {
-      // Storage can be full or blocked; the planner still works for this visit.
-    }
+    // Storage can be full or blocked; the planner still works for this visit.
+    this.storage.set(PREFS_KEY, JSON.stringify(after));
   }
 
   protected optionClass(active: boolean): string {
@@ -340,7 +337,7 @@ export class RunPlannerComponent {
 
   private loadPrefs(): RunPrefs {
     try {
-      const stored = JSON.parse(this.storage?.getItem(PREFS_KEY) ?? 'null') as Partial<RunPrefs>;
+      const stored = JSON.parse(this.storage.get(PREFS_KEY) ?? 'null') as Partial<RunPrefs>;
       if (!stored || typeof stored !== 'object') return DEFAULT_PREFS;
       const appliance = APPLIANCES.some((a) => a.id === stored.appliance)
         ? stored.appliance!

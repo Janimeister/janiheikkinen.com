@@ -3,6 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { dictionaries, registerTranslations } from './dictionaries';
 import { DEFAULT_LANGUAGE, localizeUrl } from './localized-url';
 import { FI_PAGE_LOADERS } from './pages';
+import { injectStorage } from '../storage';
 import {
   SUPPORTED_LANGUAGES,
   type Dictionary,
@@ -39,6 +40,7 @@ function ensureFinnish(part: string): Promise<void> {
 @Injectable({ providedIn: 'root' })
 export class LanguageService {
   private readonly document = inject(DOCUMENT);
+  private readonly storage = injectStorage();
   private readonly selectedLanguage = signal<Language>(DEFAULT_LANGUAGE);
   /** The language asked for most recently; an older request that resolves later is dropped. */
   private requested: Language = DEFAULT_LANGUAGE;
@@ -73,11 +75,8 @@ export class LanguageService {
 
   /** Remembers a choice made with the language toggle, for the visitor's next visit. */
   remember(language: Language): void {
-    try {
-      this.document.defaultView?.localStorage?.setItem(LANGUAGE_STORAGE_KEY, language);
-    } catch {
-      // Storage can be unavailable in privacy modes or tests.
-    }
+    // Storage can be unavailable in privacy modes; the choice then lasts this visit only.
+    this.storage.set(LANGUAGE_STORAGE_KEY, language);
   }
 
   isLanguage(language: Language): boolean {

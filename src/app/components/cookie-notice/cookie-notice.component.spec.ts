@@ -1,14 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, it, expect, beforeEach } from 'vitest';
-import { CookieNoticeComponent } from './cookie-notice.component';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { CookieNoticeComponent, UNREAD_CLASS } from './cookie-notice.component';
 import { LanguageService } from '../../i18n/language.service';
 
 describe('CookieNoticeComponent', () => {
   beforeEach(async () => {
     localStorage.clear();
+    document.documentElement.classList.remove(UNREAD_CLASS);
     await TestBed.configureTestingModule({
       imports: [CookieNoticeComponent],
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.documentElement.classList.remove(UNREAD_CLASS);
   });
 
   it('should create', () => {
@@ -24,13 +30,16 @@ describe('CookieNoticeComponent', () => {
     return fixture;
   }
 
-  it('should stay hidden until it has checked for stored consent', () => {
+  it('should leave showing it to CSS until it has checked for stored consent', () => {
+    // Prerendered with the page; the head script in index.html decides whether it shows.
     const fixture = TestBed.createComponent(CookieNoticeComponent);
-    expect(fixture.componentInstance.visible()).toBe(false);
+    expect(fixture.componentInstance.visible()).toBe(true);
+    expect(document.documentElement.classList).not.toContain(UNREAD_CLASS);
   });
 
   it('should be visible when no consent stored', () => {
     expect(render().componentInstance.visible()).toBe(true);
+    expect(document.documentElement.classList).toContain(UNREAD_CLASS);
   });
 
   it('should not be visible when consent is already stored', () => {
@@ -38,6 +47,7 @@ describe('CookieNoticeComponent', () => {
     const fixture = render();
     expect(fixture.componentInstance.visible()).toBe(false);
     expect(fixture.nativeElement.querySelector('aside')).toBeNull();
+    expect(document.documentElement.classList).not.toContain(UNREAD_CLASS);
   });
 
   it('should hide and store consent when accept is called', () => {
@@ -48,6 +58,38 @@ describe('CookieNoticeComponent', () => {
 
     expect(component.visible()).toBe(false);
     expect(localStorage.getItem('cookie-consent')).toBe('accepted');
+    expect(document.documentElement.classList).not.toContain(UNREAD_CLASS);
+  });
+
+  it('should show and still dismiss when reading the storage property throws', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+    const component = render().componentInstance;
+    expect(component.visible()).toBe(true);
+    component.accept();
+    expect(component.visible()).toBe(false);
+  });
+
+  it('should show when getItem throws, and dismiss when setItem throws', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const component = render().componentInstance;
+    expect(component.visible()).toBe(true);
+    component.accept();
+    expect(component.visible()).toBe(false);
+  });
+
+  it('should put the dismiss button before the details, which hold the full note', () => {
+    const aside = render().nativeElement.querySelector('aside') as HTMLElement;
+    const button = aside.querySelector('button')!;
+    const details = aside.querySelector('details')!;
+    expect(button.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(details.textContent).toContain('localStorage');
   });
 
   it('should render the accept button when visible', () => {

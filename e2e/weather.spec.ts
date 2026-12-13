@@ -1,5 +1,5 @@
 import { API, expect, failApi, respondWith, test } from './api-mocks';
-import { TIME_ZONE } from './fixtures/api-data';
+import { FIXED_NOW, TIME_ZONE, WEATHER } from './fixtures/api-data';
 import { expectAttribution, expectBackLink } from './helpers';
 
 // Forecast times are written in the location's zone; render them as a Helsinki visitor would.
@@ -103,5 +103,46 @@ test.describe('Weather Page', () => {
       'Could not load weather data. Please try again later.',
     );
     await expect(page.getByTestId('forecast-day')).toHaveCount(0);
+  });
+});
+
+test.describe('Weather Page in a tab that stays open', () => {
+  test('fetches a new forecast, and keeps the last one when a refresh fails', async ({ page }) => {
+    await page.clock.install({ time: FIXED_NOW });
+    const tomorrow = {
+      ...WEATHER,
+      current: { ...WEATHER.current, time: '2026-10-13T13:00', temperature_2m: -12.5 },
+    };
+    let calls = 0;
+    let failing = false;
+    await page.route(API.weather, (route) => {
+      calls++;
+      if (failing) return route.fulfill({ status: 503, body: 'Service unavailable' });
+      return route.fulfill({
+        json: calls === 1 ? WEATHER : tomorrow,
+        headers: { 'access-control-allow-origin': '*' },
+      });
+    });
+    await page.goto('/weather');
+    const main = page.locator('main');
+    const status = page.getByTestId('data-updated');
+    await expect(main.getByText('15.8°C')).toBeVisible();
+    await expect(status).toHaveText('Updated 13:05');
+
+    // A day later the open tab shows that day's conditions, not yesterday's as "Now".
+    await page.clock.fastForward('24:00:00');
+    await expect(main.getByText('-12.5°C')).toBeVisible();
+    await expect(main.getByTestId('forecast-day').nth(1)).toContainText('Today');
+    await expect(status).toHaveText('Updated 13:05');
+    expect(calls).toBe(2);
+
+    failing = true;
+    await page.clock.fastForward('00:16:00');
+    await expect(status).toHaveText('Refresh failed. Showing data from 13:05.');
+    await expect(main.getByText('-12.5°C')).toBeVisible();
+
+    failing = false;
+    await page.getByRole('button', { name: 'Try again' }).click();
+    await expect(status).toHaveText('Updated 13:21');
   });
 });

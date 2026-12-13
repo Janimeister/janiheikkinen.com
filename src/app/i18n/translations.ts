@@ -68,11 +68,18 @@ export const EN_TRANSLATIONS = {
   'common.now': 'Now',
   'common.today': 'Today',
   'common.unknown': 'Unknown',
+  'common.updated': 'Updated {time}',
+  'common.refresh': 'Refresh',
+  'common.refreshFailed': 'Refresh failed. Showing data from {time}.',
+  'common.retry': 'Try again',
 
   'footer.thirdPartyNotices': 'Third-Party Notices',
   'footer.builtWith': 'Built with <3 & GitHub Copilot & Angular',
 
   'cookie.title': 'Privacy note',
+  'cookie.summary':
+    'No cookies or analytics. Your settings stay in this browser, and pages with live data fetch it from its source.',
+  'cookie.details': 'Details',
   'cookie.storage':
     "This site sets no cookies and has no analytics. Your browser's localStorage keeps only your settings: language, tram map view, recent departure stops, appliance run settings, virtual pet, Snake high score and that you have read this note. The AI chat's model, if you download it, stays in your browser's cache storage until you delete it on that page.",
   'cookie.services':

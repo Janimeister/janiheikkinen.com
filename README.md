@@ -57,9 +57,9 @@ src/app/
 │   ├── navbar/              # Compact header and Explore dialog
 │   ├── language-toggle/     # EN/FI language switcher
 │   ├── footer/              # Site footer
-│   ├── shared/              # PageHeaderComponent, GlowCardComponent, FloatingOrbComponent
+│   ├── shared/              # PageHeaderComponent, GlowCardComponent, FloatingOrbComponent, DataStatusComponent
 │   └── cookie-notice/       # Privacy note (storage and third-party services)
-├── navigation/              # Page registry, search, page cards, titles, meta tags and hreflang links
+├── navigation/              # Page registry, search, page cards, titles, meta tags, hreflang links, scroll and focus on page changes
 ├── sorting/                  # Sorting algorithms, metadata and event generators
 ├── searching/                # Search algorithms and event generators
 ├── pathfinding/              # Weighted grid algorithms and event generators
@@ -70,11 +70,13 @@ src/app/
 ├── ascii/                    # The ASCII art generators
 ├── chat/                     # The chat's model worker, engine and model storage
 │   └── components/           # The chat page's parts: model card and conversation
-├── electricity/              # Cheapest-run search and the "Best time to run" planner
+├── electricity/              # Cheapest-run search, the "Best time to run" planner and the chart's scale
 ├── visualization/            # Shared playback, metadata types and category nav
 ├── i18n/                    # Signal-based runtime translations and language URLs
 │   └── pages/               # Each page's own copy, one file per page and language
 ├── platform.ts              # Browser-only helpers for prerendered pages
+├── storage.ts               # localStorage that never throws, even when the browser blocks it
+├── live-data.ts             # Keeps an open tab's API data fresh, and on screen when a refresh fails
 ├── early-input.ts           # Keeps what is typed before the app has started
 ├── app.routes.ts            # Route definitions, once per language
 ├── app.routes.server.ts     # Which routes the build prerenders (all of them)
@@ -120,7 +122,7 @@ Static UI copy is translated in the app. External content such as GitHub reposit
 `npm run build` writes every page, in both languages, to its own HTML file (`@angular/ssr` with `outputMode: "static"`), so the content is there before any JavaScript runs and for crawlers and link previews. The browser then hydrates that HTML instead of redrawing it.
 
 - **No API is called at build time.** Pages request data only in the browser (`injectIsBrowser()` in `src/app/platform.ts`), and the HTML holds their loading placeholders. A build never depends on a third-party service and never publishes stale data.
-- **Browser-only state waits for the browser.** Stored settings (the privacy note, the virtual pet, the tram view) are read after the first render, so a returning visitor never sees the default state flash by first. Random starting data (the visualizers' numbers) is handed from the prerendered page to the app, which starts from what is already on screen.
+- **Browser-only state waits for the browser.** Stored settings (the virtual pet, the tram view) are read after the first render, so a returning visitor never sees the default state flash by first. The privacy note is in every page's HTML, hidden unless the script in `src/index.html` finds it hasn't been dismissed, so it is in place from the first paint and nothing below it moves when the app starts. Random starting data (the visualizers' numbers) is handed from the prerendered page to the app, which starts from what is already on screen.
 - **Early input is kept.** Clicks made before the app has started are replayed by Angular; text typed and options picked in that time are restored by `src/app/early-input.ts`.
 - **Layout for GitHub Pages.** `scripts/prerender-routes.mjs` (npm's `postbuild`) turns `weather/index.html` into `weather.html`, which Pages serves at `/weather` without a redirect, turns the prerendered `/404` page into `404.html`, and writes `sitemap.xml` with each page's `hreflang` alternates. `scripts/serve-pages.mjs` serves the result the way Pages does, for `npm run test:production`.
 - `ng serve` renders pages on request the same way, so the e2e tests exercise hydration too (`e2e/prerender.spec.ts`).

@@ -192,6 +192,15 @@ describe('helpers', () => {
     expect(formatDuration(32_700, 'fi')).toBe('9 t 5 min');
   });
 
+  it('carries rounded minutes into the hour instead of showing 60 minutes', () => {
+    expect(formatDuration(3_569, 'en')).toBe('0h 59m');
+    expect(formatDuration(3_569, 'fi')).toBe('0 t 59 min');
+    expect(formatDuration(3_570, 'en')).toBe('1h 0m');
+    expect(formatDuration(3_570, 'fi')).toBe('1 t 0 min');
+    expect(formatDuration(7_199, 'en')).toBe('2h 0m');
+    expect(formatDuration(7_199, 'fi')).toBe('2 t 0 min');
+  });
+
   it('falls back for unknown weather codes', () => {
     expect(weatherInfo(61)).toEqual({ labelKey: 'weather.slightRain', icon: '🌧️' });
     expect(weatherInfo(42)).toEqual({ labelKey: 'common.unknown', icon: '🌍' });

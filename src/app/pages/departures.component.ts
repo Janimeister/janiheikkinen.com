@@ -39,6 +39,7 @@ import { registerTranslations } from '../i18n/dictionaries';
 import { LanguageService } from '../i18n/language.service';
 import { DEPARTURES_EN } from '../i18n/pages/departures.en';
 import type { TranslationKey } from '../i18n/translations';
+import { injectStorage } from '../storage';
 
 const REFRESH_MS = 30_000;
 const CLOCK_MS = 10_000;
@@ -102,7 +103,7 @@ registerTranslations('en', DEPARTURES_EN);
             <app-stop-search
               [(query)]="query"
               [searchTerm]="searchTerm()"
-              [searching]="search.isLoading()"
+              [searching]="searching()"
               [results]="searchResults()"
               [recents]="recents()"
               (chosen)="choose($event)"
@@ -162,12 +163,10 @@ export class DeparturesPageComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
-  private readonly storage = this.document.defaultView?.localStorage;
+  private readonly storage = injectStorage();
 
   protected readonly optionClass = OPTION_CLASS;
-  protected readonly recents = signal<RecentPlace[]>(
-    parseRecents(this.storage?.getItem(RECENTS_KEY)),
-  );
+  protected readonly recents = signal<RecentPlace[]>(parseRecents(this.storage.get(RECENTS_KEY)));
 
   /** Ticks so countdowns stay right between refreshes. */
   protected readonly now = signal(Date.now());
@@ -182,7 +181,21 @@ export class DeparturesPageComponent {
     return term ? this.post(searchRequest(term)) : undefined;
   });
 
+  /**
+   * The field no longer says what was searched for: typing hasn't paused yet. Results of the
+   * old query mustn't show, or be picked with Enter, in the meantime.
+   */
+  private readonly stale = computed(() => this.query().trim() !== this.searchTerm());
+
+  /** Still waiting for results of what the field says, counting the pause before searching. */
+  protected readonly searching = computed(
+    () =>
+      this.search.isLoading() || (this.stale() && this.query().trim().length >= SEARCH_MIN_LENGTH),
+  );
+
+  /** Only ever the results of what the field says now; null while they are on their way. */
   protected readonly searchResults = computed((): Place[] | 'error' | null => {
+    if (this.stale() || this.search.isLoading()) return null;
     if (this.search.error()) return 'error';
     if (!this.search.hasValue()) return null;
     try {
@@ -323,10 +336,7 @@ export class DeparturesPageComponent {
   private remember(place: RecentPlace): void {
     const next = withRecent(this.recents(), place);
     this.recents.set(next);
-    try {
-      this.storage?.setItem(RECENTS_KEY, JSON.stringify(next));
-    } catch {
-      // Storage can be full or blocked; recent stops just won't be remembered.
-    }
+    // Storage can be full or blocked; recent stops just won't be remembered.
+    this.storage.set(RECENTS_KEY, JSON.stringify(next));
   }
 }

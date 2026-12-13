@@ -8,16 +8,20 @@ import {
   viewChild,
   DestroyRef,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { environment } from '../../environments/environment';
+import { DataStatusComponent } from '../components/shared/data-status.component';
 import { GlowCardComponent } from '../components/shared/glow-card.component';
 import { PageHeaderComponent } from '../components/shared/page-header.component';
 import { FloatingOrbComponent } from '../components/shared/floating-orb.component';
 import { registerTranslations } from '../i18n/dictionaries';
 import { LanguageService } from '../i18n/language.service';
+import { liveData } from '../live-data';
 import { injectIsBrowser, isWaiting } from '../platform';
 import { ELECTRICITY_EN } from '../i18n/pages/electricity.en';
 import type { PriceSlot } from '../electricity/cheapest-run';
+import { chartScale } from '../electricity/chart-scale';
 import { RunPlannerComponent } from '../electricity/run-planner.component';
 
 interface PriceEntry {
@@ -30,6 +34,8 @@ interface PriceResponse {
   prices: PriceEntry[];
 }
 
+const MINUTE_MS = 60_000;
+
 /** Local-timezone YYYY-MM-DD key for a date (avoids UTC/local mismatches around midnight). */
 function localDateKey(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -40,7 +46,13 @@ registerTranslations('en', ELECTRICITY_EN);
 
 @Component({
   selector: 'app-electricity-page',
-  imports: [GlowCardComponent, FloatingOrbComponent, PageHeaderComponent, RunPlannerComponent],
+  imports: [
+    GlowCardComponent,
+    FloatingOrbComponent,
+    PageHeaderComponent,
+    DataStatusComponent,
+    RunPlannerComponent,
+  ],
   template: `
     <section class="relative min-h-screen pt-24 pb-16 px-6 md:px-12 lg:px-20">
       <!-- Decorative shapes -->
@@ -79,11 +91,28 @@ registerTranslations('en', ELECTRICITY_EN);
               </app-glow-card>
             }
           </div>
-        } @else if (priceData.error()) {
+        } @else if (!live.value() && priceData.error()) {
           <app-glow-card>
             <p class="text-red-400">{{ i18n.t('electricity.loadError') }}</p>
+            <button
+              type="button"
+              class="mt-4 px-3 py-1.5 text-sm font-semibold text-ink bg-bg-card border-2 border-ink shadow-brutal-sm brutal-hover brutal-press cursor-pointer"
+              (click)="live.refresh()"
+            >
+              {{ i18n.t('common.retry') }}
+            </button>
           </app-glow-card>
         } @else {
+          @if (live.updated(); as updated) {
+            <app-data-status
+              class="mb-4"
+              [updated]="updated"
+              [now]="nowTick()"
+              [failed]="live.failed()"
+              [refreshing]="priceData.isLoading()"
+              (refresh)="live.refresh()"
+            />
+          }
           <!-- Current Price Hero -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8 animate-fade-slide-up stagger-1">
             <div class="md:col-span-2">
@@ -196,11 +225,13 @@ registerTranslations('en', ELECTRICITY_EN);
               </div>
               <div class="flex">
                 <!-- Y-axis (outside scroll container) -->
-                <div class="flex flex-col justify-between h-48 pr-1.5 shrink-0 mt-8">
-                  @for (tick of yAxisTicks(); track $index) {
+                <div class="relative h-48 w-9 shrink-0 mt-8" data-testid="chart-y-axis">
+                  @for (tick of yAxisTicks(); track tick.value) {
                     <span
-                      class="text-[9px] text-text-secondary leading-none text-right font-mono"
-                      >{{ tick }}</span
+                      class="absolute right-1.5 translate-y-1/2 text-[9px] text-text-secondary leading-none text-right font-mono"
+                      [class.font-bold]="tick.value === 0 && scale().min < 0"
+                      [style.bottom.%]="tick.pct"
+                      >{{ tick.value }}</span
                     >
                   }
                 </div>
@@ -214,11 +245,20 @@ registerTranslations('en', ELECTRICITY_EN);
                   (click)="activeBarIdx.set(null)"
                 >
                   <div [style.min-width.px]="chartBars().length * 10" class="pt-8">
-                    <div class="flex items-end gap-0.5 h-48">
+                    <div class="relative flex gap-0.5 h-48">
+                      @if (scale().min < 0) {
+                        <!-- Zero, with negative prices hanging below it. -->
+                        <div
+                          class="absolute inset-x-0 border-t-2 border-ink pointer-events-none z-10"
+                          [style.bottom.%]="scale().zeroPct"
+                          aria-hidden="true"
+                          data-testid="chart-zero-line"
+                        ></div>
+                      }
                       @for (bar of chartBars(); track bar.start; let i = $index) {
                         <button
                           type="button"
-                          class="flex-1 flex flex-col items-center justify-end h-full group relative cursor-pointer"
+                          class="flex-1 h-full group relative cursor-pointer"
                           (click)="onBarClick($event, i)"
                           [attr.data-current]="bar.isCurrent || null"
                           [attr.aria-label]="bar.label + ': ' + bar.price.toFixed(2) + ' c/kWh'"
@@ -231,13 +271,15 @@ registerTranslations('en', ELECTRICITY_EN);
                             {{ bar.label }}: {{ bar.price.toFixed(2) }} c/kWh
                           </div>
                           <div
-                            class="w-full transition-all duration-300"
+                            class="absolute inset-x-0 transition-all duration-300"
                             [class]="
                               bar.isCurrent
                                 ? 'bg-accent-primary border-2 border-ink'
                                 : bar.colorClass
                             "
+                            [style.bottom.%]="bar.bottomPct"
                             [style.height.%]="bar.heightPct"
+                            data-testid="chart-bar"
                           ></div>
                         </button>
                       }
@@ -360,11 +402,15 @@ registerTranslations('en', ELECTRICITY_EN);
                           {{ priceLevel(row.price) }}
                         </td>
                         <td class="py-2">
-                          <div class="w-full h-3 bg-bg-card border-2 border-ink overflow-hidden">
+                          <div
+                            class="relative w-full h-3 bg-bg-card border-2 border-ink overflow-hidden"
+                          >
                             <div
-                              class="h-full transition-all"
+                              class="absolute inset-y-0 transition-all"
                               [class]="priceBgColor(row.price)"
-                              [style.width.%]="row.barPct"
+                              [style.left.%]="row.bar.bottomPct"
+                              [style.width.%]="row.bar.heightPct"
+                              data-testid="table-bar"
                             ></div>
                           </div>
                         </td>
@@ -401,14 +447,14 @@ export class ElectricityPageComponent {
   protected readonly bestRun = computed(() => this.planner()?.window()?.best ?? null);
   activeBarIdx = signal<number | null>(null);
 
-  /** Ticks every minute so time-dependent computeds stay fresh while the tab is open. */
+  /**
+   * The time, ticking on each wall-clock minute, so the current price changes as its slot
+   * (which starts on a whole minute) does, not up to a minute after.
+   */
   protected readonly nowTick = signal(Date.now());
 
   constructor() {
-    if (this.isBrowser) {
-      const timer = setInterval(() => this.nowTick.set(Date.now()), 60_000);
-      this.destroyRef.onDestroy(() => clearInterval(timer));
-    }
+    if (this.isBrowser) this.startClock();
 
     // Centre the current price once; after that the visitor's scroll position is left alone.
     let centred = false;
@@ -427,16 +473,53 @@ export class ElectricityPageComponent {
   }
 
   private readonly isBrowser = injectIsBrowser();
+  private readonly document = inject(DOCUMENT);
+
+  /**
+   * Ticks at the start of each minute and resyncs whenever the tab is shown again, since a
+   * hidden tab's timers are slowed down.
+   */
+  private startClock(): void {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tick = () => {
+      clearTimeout(timer);
+      const now = Date.now();
+      this.nowTick.set(now);
+      // A few ms past the minute, so the tick never lands just before it.
+      timer = setTimeout(tick, MINUTE_MS - (now % MINUTE_MS) + 20);
+    };
+    const onVisible = () => {
+      if (this.document.visibilityState === 'visible') tick();
+    };
+    tick();
+    this.document.addEventListener('visibilitychange', onVisible);
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(timer);
+      this.document.removeEventListener('visibilitychange', onVisible);
+    });
+  }
 
   priceData = httpResource<PriceResponse>(() =>
     this.isBrowser
       ? { url: `${environment.workerUrl}/v2/latest-prices.json`, timeout: 10_000 }
       : undefined,
   );
-  protected readonly waiting = computed(() => isWaiting(this.priceData));
+
+  /**
+   * The prices on screen, kept while a refresh fails. New prices come once an hour, or every
+   * 10 minutes while they don't cover now or, from early afternoon, tomorrow, which is when
+   * the next day's prices are published.
+   */
+  protected readonly live = liveData(this.priceData, {
+    maxAge: 60 * MINUTE_MS,
+    retryAfter: 10 * MINUTE_MS,
+    outdated: () => this.missingPrices(),
+  });
+
+  protected readonly waiting = computed(() => !this.live.value() && isWaiting(this.priceData));
 
   private sortedPrices = computed(() => {
-    const data = this.priceData.hasValue() ? this.priceData.value() : undefined;
+    const data = this.live.value();
     if (!data?.prices?.length) return [];
     return [...data.prices].sort(
       (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime(),
@@ -498,26 +581,16 @@ export class ElectricityPageComponent {
     };
   });
 
-  private chartMax = computed(() => {
-    const prices = this.sortedPrices();
-    if (!prices.length) return 1;
-    return Math.ceil(Math.max(...prices.map((p) => p.price), 1));
-  });
+  /** The chart's value range, with zero placed between its lowest and highest price. */
+  protected readonly scale = computed(() => chartScale(this.sortedPrices().map((p) => p.price)));
 
-  yAxisTicks = computed(() => {
-    const max = this.chartMax();
-    const tickCount = 5;
-    return Array.from(
-      { length: tickCount },
-      (_, i) => +((max * (tickCount - 1 - i)) / (tickCount - 1)).toFixed(1),
-    );
-  });
+  yAxisTicks = computed(() => this.scale().ticks);
 
   chartBars = computed(() => {
     const prices = this.sortedPrices();
     if (!prices.length) return [];
     const curIdx = this.currentIdx();
-    const maxP = this.chartMax();
+    const scale = this.scale();
     const run = this.bestRun();
 
     return prices.map((p, i) => {
@@ -531,7 +604,7 @@ export class ElectricityPageComponent {
         axisLabel: startsDay ? this.shortDate(start) : time,
         startsDay,
         price: p.price,
-        heightPct: Math.max(2, (Math.max(0, p.price) / maxP) * 100),
+        ...scale.bar(p.price),
         isCurrent: i === curIdx,
         inRun: !!run && new Date(p.endDate).getTime() > run.start && start.getTime() < run.end,
         colorClass: this.priceBgColor(p.price),
@@ -543,7 +616,8 @@ export class ElectricityPageComponent {
     const prices = this.sortedPrices();
     if (!prices.length) return [];
     const curIdx = this.currentIdx();
-    const maxP = Math.max(...prices.map((p) => Math.abs(p.price)), 1);
+    // The chart's scale, on its side: negative prices reach left of zero, positive ones right.
+    const scale = this.scale();
 
     return prices.map((p, i) => {
       const day = localDateKey(new Date(p.startDate));
@@ -554,7 +628,7 @@ export class ElectricityPageComponent {
         hour: this.timeRange(p),
         price: p.price,
         isCurrent: i === curIdx,
-        barPct: Math.max(3, (Math.max(0, p.price) / maxP) * 100),
+        bar: scale.bar(p.price),
       };
     });
   });
@@ -603,6 +677,18 @@ export class ElectricityPageComponent {
       day: 'numeric',
       month: 'numeric',
     });
+  }
+
+  /**
+   * The prices don't cover the current time, or it is afternoon and tomorrow's prices, which
+   * are published around 14:00 Finnish time, haven't arrived yet.
+   */
+  private missingPrices(): boolean {
+    if (this.currentIdx() < 0) return true;
+    const now = new Date();
+    if (now.getHours() < 14) return false;
+    const tomorrow = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+    return !this.sortedPrices().some((p) => localDateKey(new Date(p.startDate)) === tomorrow);
   }
 
   /** Today, Tomorrow, or the date for any other day. */

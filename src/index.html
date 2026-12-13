@@ -39,6 +39,16 @@
       } catch (e) {
         // No storage, no remembered choice.
       }
+      // Every page carries the privacy note, hidden until this shows it to a visitor who hasn't
+      // dismissed it, so it is in place from the first paint and nothing jumps when the app starts.
+      try {
+        if (localStorage.getItem('cookie-consent') !== 'accepted') {
+          document.documentElement.classList.add('privacy-note-unread');
+        }
+      } catch (e) {
+        // Without storage it can't have been dismissed before.
+        document.documentElement.classList.add('privacy-note-unread');
+      }
     </script>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />

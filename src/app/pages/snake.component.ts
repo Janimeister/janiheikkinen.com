@@ -26,6 +26,7 @@ import {
   type Direction,
   type Point,
 } from '../snake/snake-game';
+import { injectStorage } from '../storage';
 
 // This page's English copy; the Finnish copy is fetched by the route when it's needed.
 registerTranslations('en', SNAKE_EN);
@@ -344,6 +345,7 @@ registerTranslations('en', SNAKE_EN);
 export class SnakePageComponent implements OnDestroy {
   protected readonly i18n = inject(LanguageService);
   private readonly document = inject(DOCUMENT);
+  private readonly storage = injectStorage();
   private readonly canvasRef = viewChild.required<ElementRef<HTMLCanvasElement>>('gameCanvas');
 
   // Grid dimensions
@@ -610,20 +612,11 @@ export class SnakePageComponent implements OnDestroy {
   }
 
   private loadHighScore(): number {
-    try {
-      return (
-        parseInt(this.document.defaultView?.localStorage.getItem('snake-highscore') ?? '0', 10) || 0
-      );
-    } catch {
-      return 0;
-    }
+    return parseInt(this.storage.get('snake-highscore') ?? '0', 10) || 0;
   }
 
   private saveHighScore(score: number) {
-    try {
-      this.document.defaultView?.localStorage.setItem('snake-highscore', String(score));
-    } catch {
-      // Storage unavailable
-    }
+    // Storage unavailable: the high score lasts this visit only.
+    this.storage.set('snake-highscore', String(score));
   }
 }

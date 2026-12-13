@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, signal, computed, inject, OnDestroy } from '@angular/core';
 import { FormField, form, maxLength, required } from '@angular/forms/signals';
 import { GlowCardComponent } from '../components/shared/glow-card.component';
@@ -28,6 +27,7 @@ import {
   type PetState,
   type Species,
 } from '../pet/pet-state';
+import { injectStorage } from '../storage';
 
 interface EventLogEntry {
   readonly id: number;
@@ -354,7 +354,7 @@ export class PetPageComponent implements OnDestroy {
   protected readonly pet = signal<PetState | null>(null);
   /** Whether the saved pet, if any, has been read. */
   protected readonly ready = signal(false);
-  private readonly storage = inject(DOCUMENT).defaultView?.localStorage;
+  private readonly storage = injectStorage();
   private readonly nameModel = signal({ name: '' });
   protected readonly nameForm = form(this.nameModel, (name) => {
     required(name.name);
@@ -560,11 +560,7 @@ export class PetPageComponent implements OnDestroy {
     this.pet.set(null);
     this.nameModel.set({ name: '' });
     this.eventLog.set([]);
-    try {
-      this.storage?.removeItem(STORAGE_KEY);
-    } catch {
-      /* ignore */
-    }
+    this.storage.remove(STORAGE_KEY);
   }
 
   // ── Tick loop ────────────────────────────────────────────────────
@@ -635,21 +631,11 @@ export class PetPageComponent implements OnDestroy {
   private persist() {
     const p = this.pet();
     if (!p) return;
-    try {
-      this.storage?.setItem(STORAGE_KEY, JSON.stringify(p));
-    } catch {
-      /* ignore */
-    }
+    this.storage.set(STORAGE_KEY, JSON.stringify(p));
   }
 
   private loadFromStorage() {
-    let raw: string | null = null;
-    try {
-      raw = this.storage?.getItem(STORAGE_KEY) ?? null;
-    } catch {
-      raw = null;
-    }
-    const pet = restorePet(raw, Date.now());
+    const pet = restorePet(this.storage.get(STORAGE_KEY), Date.now());
     if (pet) this.pet.set(pet);
   }
 }

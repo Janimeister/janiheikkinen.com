@@ -193,6 +193,23 @@ test.describe('Chat Page', () => {
     expect(await cacheNames(page)).toEqual([]);
   });
 
+  test('deletes a stored model even after this browser has lost its GPU', async ({ page }) => {
+    await mockChatModel(page, { stored: true, noAdapter: true });
+    await page.goto('/chat');
+
+    const status = page.getByTestId('chat-model-status');
+    await expect(status).toContainText("This browser can't run the model.");
+    await expect(status).toContainText('The model is on this device and takes 344 MB.');
+    await expect(page.getByTestId('chat-load')).toHaveCount(0);
+
+    await page.getByTestId('chat-delete').click();
+
+    await expect(status).toContainText('The model has been deleted from this device.');
+    await expect(status).toContainText("This browser can't run the model.");
+    await expect(page.getByTestId('chat-delete')).toHaveCount(0);
+    expect(await cacheNames(page)).toEqual([]);
+  });
+
   test('deleting a running model ends the chat', async ({ page }) => {
     await mockChatModel(page);
     await page.goto('/chat');

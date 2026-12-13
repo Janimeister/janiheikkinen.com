@@ -12,6 +12,8 @@ export interface ChatModelOptions {
   holdDownload?: boolean;
   /** The model fails to start. */
   failLoad?: boolean;
+  /** The browser offers WebGPU but no adapter, as when the GPU is gone since the last visit. */
+  noAdapter?: boolean;
   /** Holds each answer after its first word until the page asks it to stop. */
   holdAnswer?: boolean;
   /** The model breaks down after the first word of its first answer; started again, it works. */
@@ -56,7 +58,7 @@ export async function mockChatModel(page: Page, options: ChatModelOptions = {}):
           // The page asks for the GPU before it looks at what is stored, so it sees the seed.
           requestAdapter: async () => {
             await seeded;
-            return { features: new Set<string>() };
+            return options.noAdapter ? null : { features: new Set<string>() };
           },
         },
       });

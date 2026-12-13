@@ -31,7 +31,13 @@ export type MarkerColor = 'yellow' | 'pink' | 'lime' | 'sky' | 'orange';
         </svg>
         {{ i18n.t('common.backToHome') }}
       </a>
-      <h1 class="text-4xl md:text-5xl font-bold mt-3 leading-tight">
+      <!--
+        On a phone the size follows the screen, so even "Reitinhakualgoritmit" fits whole at
+        320px; anything longer still wraps (hyphenated where the browser can) instead of overflowing.
+      -->
+      <h1
+        class="text-[clamp(1.5rem,7.5vw,1.875rem)] sm:text-4xl md:text-5xl font-bold mt-3 leading-tight hyphens-auto wrap-anywhere"
+      >
         <span class="marker" [class]="'marker-' + marker()">{{ i18n.t(titleKey()) }}</span>
       </h1>
       @if (subtitleKey(); as subtitle) {

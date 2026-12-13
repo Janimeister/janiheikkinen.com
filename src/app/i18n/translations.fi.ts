@@ -55,11 +55,18 @@ export const FI_TRANSLATIONS = {
   'common.now': 'Nyt',
   'common.today': 'Tänään',
   'common.unknown': 'Tuntematon',
+  'common.updated': 'Päivitetty {time}',
+  'common.refresh': 'Päivitä',
+  'common.refreshFailed': 'Päivitys epäonnistui. Näytetään tiedot ajalta {time}.',
+  'common.retry': 'Yritä uudelleen',
 
   'footer.thirdPartyNotices': 'Kolmansien osapuolten ilmoitukset',
   'footer.builtWith': 'Rakennettu <3 GitHub Copilotin ja Angularin avulla',
 
   'cookie.title': 'Tietosuoja',
+  'cookie.summary':
+    'Ei evästeitä eikä analytiikkaa. Asetuksesi pysyvät tässä selaimessa, ja ajantasaista tietoa näyttävät sivut hakevat sen suoraan lähteestä.',
+  'cookie.details': 'Lisätietoja',
   'cookie.storage':
     'Sivusto ei käytä evästeitä eikä analytiikkaa. Selaimesi localStorage säilyttää vain asetuksesi: kielen, raitiovaunukartan näkymän, viimeksi katsotut pysäkit, laitteiden käyttöasetukset, virtuaalilemmikin, matopelin ennätyksen ja tiedon, että olet lukenut tämän ilmoituksen. Tekoälychatin malli, jos lataat sen, pysyy selaimesi välimuistissa, kunnes poistat sen chatin sivulla.',
   'cookie.services':

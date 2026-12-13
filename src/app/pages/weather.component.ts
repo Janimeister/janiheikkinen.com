@@ -1,12 +1,14 @@
-import { Component, computed, signal, inject } from '@angular/core';
+import { Component, computed, DestroyRef, signal, inject } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { FormField, FormRoot, form, maxLength, required } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
+import { DataStatusComponent } from '../components/shared/data-status.component';
 import { GlowCardComponent } from '../components/shared/glow-card.component';
 import { PageHeaderComponent } from '../components/shared/page-header.component';
 import { FloatingOrbComponent } from '../components/shared/floating-orb.component';
 import { registerTranslations } from '../i18n/dictionaries';
 import { LanguageService } from '../i18n/language.service';
+import { liveData } from '../live-data';
 import { injectIsBrowser, isWaiting } from '../platform';
 import { WEATHER_EN } from '../i18n/pages/weather.en';
 import type { TranslationKey } from '../i18n/translations';
@@ -29,7 +31,14 @@ registerTranslations('en', WEATHER_EN);
 
 @Component({
   selector: 'app-weather-page',
-  imports: [GlowCardComponent, FloatingOrbComponent, PageHeaderComponent, FormField, FormRoot],
+  imports: [
+    GlowCardComponent,
+    FloatingOrbComponent,
+    PageHeaderComponent,
+    DataStatusComponent,
+    FormField,
+    FormRoot,
+  ],
   template: `
     <section class="relative min-h-screen pt-24 pb-16 px-6 md:px-12 lg:px-20">
       <!-- Decorative shapes -->
@@ -93,11 +102,15 @@ registerTranslations('en', WEATHER_EN);
               </app-glow-card>
             }
           </div>
-        } @else if (weather.error()) {
-          <app-glow-card>
-            <p class="text-red-400">{{ i18n.t('weather.loadError') }}</p>
-          </app-glow-card>
-        } @else if (weather.value(); as data) {
+        } @else if (live.value(); as data) {
+          <app-data-status
+            class="mb-4"
+            [updated]="live.updated()!"
+            [now]="now()"
+            [failed]="live.failed()"
+            [refreshing]="weather.isLoading()"
+            (refresh)="live.refresh()"
+          />
           <!-- Current Conditions Hero -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8 animate-fade-slide-up stagger-1">
             <div class="lg:col-span-2">
@@ -108,13 +121,14 @@ registerTranslations('en', WEATHER_EN);
                     {{ i18n.t('weather.currentLocation', { location: locationName() }) }}
                   </h2>
                 </div>
-                <div class="flex items-center gap-6 mb-6">
+                <!-- The reading moves under the icon when the two don't fit side by side. -->
+                <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-6">
                   <span class="text-7xl md:text-8xl">{{
                     weatherInfo(data.current.weather_code).icon
                   }}</span>
-                  <div>
+                  <div class="min-w-0" data-testid="weather-reading">
                     <div
-                      class="text-5xl md:text-6xl font-bold text-text-primary font-[JetBrains_Mono,monospace]"
+                      class="text-5xl md:text-6xl font-bold text-text-primary font-[JetBrains_Mono,monospace] whitespace-nowrap"
                     >
                       {{ data.current.temperature_2m }}°C
                     </div>
@@ -400,6 +414,17 @@ registerTranslations('en', WEATHER_EN);
               </div>
             </app-glow-card>
           </div>
+        } @else if (weather.error()) {
+          <app-glow-card>
+            <p class="text-red-400">{{ i18n.t('weather.loadError') }}</p>
+            <button
+              type="button"
+              class="mt-4 px-3 py-1.5 text-sm font-semibold text-ink bg-bg-card border-2 border-ink shadow-brutal-sm brutal-hover brutal-press cursor-pointer"
+              (click)="live.refresh()"
+            >
+              {{ i18n.t('common.retry') }}
+            </button>
+          </app-glow-card>
         }
 
         <!-- Attribution -->
@@ -510,11 +535,26 @@ export class WeatherPageComponent {
     };
   });
 
-  protected readonly waiting = computed(() => isWaiting(this.weather));
+  /** The forecast on screen: refreshed while the tab is open, kept while a refresh fails. */
+  protected readonly live = liveData(this.weather, {
+    // Open-Meteo updates its current conditions every 15 minutes.
+    maxAge: 15 * 60_000,
+    key: () => this.coords(),
+  });
 
-  private readonly data = computed(() =>
-    this.weather.hasValue() ? this.weather.value() : undefined,
-  );
+  /** Ticks so "Updated" can tell today from an older day. */
+  protected readonly now = signal(Date.now());
+
+  protected readonly waiting = computed(() => !this.live.value() && isWaiting(this.weather));
+
+  private readonly data = this.live.value;
+
+  constructor() {
+    if (this.isBrowser) {
+      const clock = setInterval(() => this.now.set(Date.now()), 60_000);
+      inject(DestroyRef).onDestroy(() => clearInterval(clock));
+    }
+  }
 
   weatherInfo(code: number) {
     const weather = weatherInfo(code);
