@@ -176,6 +176,7 @@ test.describe('Without browser storage', () => {
       ['/evolution', 'Evolution.exe'],
       ['/orbital', 'Orbital'],
       ['/packet-panic', 'Packet Panic'],
+      ['/ascii-abyss', 'ASCII Abyss'],
     ] as const;
     for (const [path, heading] of pages) {
       await page.goto(path);

@@ -46,6 +46,7 @@ src/app/
 │   ├── ascii.component.ts       # Procedural ASCII art generator
 │   ├── chat.component.ts        # AI chat with a model that runs in the browser
 │   ├── packet-panic.component.ts    # Packet Panic game
+│   ├── ascii-abyss.component.ts    # ASCII Abyss game
 │   ├── orbital.component.ts     # Satellite flight game
 │   ├── evolution.component.ts   # Pixel meadow survival game
 │   ├── spora.component.ts       # Daily Helsinki tram game
@@ -68,6 +69,7 @@ src/app/
 ├── searching/                # Search algorithms and event generators
 ├── pathfinding/              # Weighted grid algorithms and event generators
 ├── packet-panic/               # Packet Panic simulation
+├── ascii-abyss/               # ASCII Abyss simulation
 ├── orbital/                  # Flight model, missions and canvas chart
 ├── evolution/                # Inheritance, foraging, seasons and pixel art renderer
 ├── spora/                    # Timetable simulation, replay format and SVG network
@@ -206,6 +208,14 @@ The `/ascii` page procedurally generates ASCII art using eight algorithms:
 - **Island Contours** — a height field shaped with three radial quadratic/parabolic falloff island bumps plus layered sine noise, rendered as a topographic map: contour lines are detected by comparing each cell's elevation band against its neighbours, and each band is drawn with an elevation-appropriate character.
 
 Characters reveal via a smooth radial wave animation from centre outward. Each generation uses a random seed for unique results.
+
+## ASCII Abyss
+
+Open `/ascii-abyss` or `/fi/ascii-abyss` under **Play**. Guide `@` through three floors. Find `k` on each floor and step on `>` to descend or escape. Pick up `$` for gold and `+` to heal. Arrow keys, WASD and the on-screen pad move one tile. Bumping into a wall takes no turn.
+
+Shadows (`S`) within seven walking steps follow the shortest path every second move. Contact costs one health and disperses the shadow. Press **F** or tap the lantern to freeze shadows and pass through them safely for six steps, once per floor.
+
+The first dungeon uses seed 13. **New dungeon** generates another layout. **Retry this dungeon** replays the same three floors. Runs stay in memory and reloads return to the starting dungeon.
 
 ## Packet Panic
 
