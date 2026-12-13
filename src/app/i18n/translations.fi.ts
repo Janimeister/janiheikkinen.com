@@ -30,6 +30,8 @@ export const FI_TRANSLATIONS = {
   'explore.asciiKeywords': 'generatiivinen taide fraktaalit grafiikka',
   'explore.snakeDescription': 'Klassinen matopeli',
   'explore.snakeKeywords': 'pelit arcade retro mato',
+  'explore.sporaDescription': 'Aja yöraitiovaunua yhdessä aiempien vuorojesi kanssa',
+  'explore.sporaKeywords': 'pelit strategia Helsinki aikasilmukka raitiovaunu ratikka',
   'explore.petDescription': 'Tapaa digitaalinen lemmikkisi',
   'explore.petKeywords': 'pelit eläin lemmikki',
   'explore.sortingDescription': 'Katso algoritmeja toiminnassa',
@@ -68,7 +70,7 @@ export const FI_TRANSLATIONS = {
     'Ei evästeitä eikä analytiikkaa. Asetuksesi pysyvät tässä selaimessa, ja ajantasaista tietoa näyttävät sivut hakevat sen suoraan lähteestä.',
   'cookie.details': 'Lisätietoja',
   'cookie.storage':
-    'Sivusto ei käytä evästeitä eikä analytiikkaa. Selaimesi localStorage säilyttää vain asetuksesi: kielen, raitiovaunukartan näkymän, viimeksi katsotut pysäkit, laitteiden käyttöasetukset, virtuaalilemmikin, matopelin ennätyksen ja tiedon, että olet lukenut tämän ilmoituksen. Tekoälychatin malli, jos lataat sen, pysyy selaimesi välimuistissa, kunnes poistat sen chatin sivulla.',
+    'Sivusto ei käytä evästeitä eikä analytiikkaa. Selaimesi localStorage säilyttää vain asetuksesi: kielen, raitiovaunukartan näkymän, viimeksi katsotut pysäkit, laitteiden käyttöasetukset, virtuaalilemmikin, matopelin ennätyksen, SPORAn reitit ja päivän parhaan tuloksen ja tiedon, että olet lukenut tämän ilmoituksen. Tekoälychatin malli, jos lataat sen, pysyy selaimesi välimuistissa, kunnes poistat sen chatin sivulla.',
   'cookie.services':
     'Sivut, joilla on ajantasaista tietoa, hakevat sen suoraan lähteestä, joka näkee IP-osoitteesi: Open-Meteo (sää ja sijaintihaku), Pörssisähkön edessä oleva Cloudflare Worker (sähkön hinnat), Digitransitin edessä oleva Cloudflare Worker (lähdöt), GitHub, catfact.ninja, HSL (raitiovaunut livenä) ja Hugging Face (tekoälychatin malli, vain kun lataat sen). Fontit tulevat tältä sivustolta.',
   'cookie.accept': 'Selvä',
@@ -97,6 +99,8 @@ export const FI_TRANSLATIONS = {
     'Proseduraalista ASCII-taidetta: plasmaa, fraktaaleja, galakseja, maastoa ja muuta, joka kerta uutena.',
   'meta.snake':
     'Klassinen matopeli selaimessa näppäimistöllä, pyyhkäisyillä tai näytön painikkeilla.',
+  'meta.spora':
+    'Pelaa SPORAA ja vie matkustajat kotiin Helsingissä. Saat kymmenen minuutin mittaista kierrosta, joilla aiemmat vuorosi toistuvat.',
   'meta.pet': 'Kuoriuta virtuaalilemmikki ja pidä siitä huolta selaimessasi.',
   'meta.sorting':
     'Katso kupla-, lisäys-, lomitus- ja pikalajittelu vaihe vaiheelta vaativuustietojen kera.',
@@ -127,6 +131,7 @@ export const FI_TRANSLATIONS = {
   'ascii.title': 'ASCII-taide',
   'chat.title': 'Paikallinen tekoälychat',
   'snake.title': 'Matopeli',
+  'spora.title': 'SPORA',
   'pet.title': 'Virtuaalilemmikki',
   'sorting.title': 'Lajittelualgoritmit',
   'searching.title': 'Hakualgoritmit',

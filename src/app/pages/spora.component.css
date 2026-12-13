@@ -1,0 +1,59 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 2px solid;
+  text-align: center;
+  font: 700 clamp(0.7rem, 2vw, 0.875rem) var(--font-mono);
+  text-transform: uppercase;
+}
+.stats div {
+  padding: 0.45rem 0;
+}
+.stats div + div {
+  border-left: 2px solid;
+}
+.stats strong {
+  display: block;
+  font: normal clamp(1rem, 4vw, 1.65rem) var(--font-display);
+  text-transform: none;
+}
+button {
+  padding: 0.5rem 0.65rem;
+  min-height: 42px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: 2px solid;
+  box-shadow: var(--shadow-brutal-sm);
+  cursor: pointer;
+  transition:
+    transform 150ms,
+    box-shadow 150ms;
+}
+button:enabled:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-brutal);
+}
+button:enabled:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+button:disabled {
+  color: var(--color-text-secondary);
+  box-shadow: none;
+  cursor: default;
+}
+.turn {
+  padding: 0.6rem 0.2rem;
+  overflow-wrap: anywhere;
+}
+.turn span {
+  font-size: 1rem;
+}
+.turn small {
+  display: block;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.number {
+  min-width: 42px;
+}

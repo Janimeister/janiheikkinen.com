@@ -1,0 +1,220 @@
+@let g = game();
+@let state = phase();
+@let done = state === 'results';
+@let paused = state === 'paused';
+<section class="relative max-w-6xl mx-auto px-3 sm:px-6 pt-28 pb-16">
+  <app-page-header titleKey="spora.title" subtitleKey="spora.subtitle" marker="yellow" />
+  <div #panel class="brutal-border brutal-shadow bg-bg-card">
+    <div
+      class="flex flex-wrap justify-between items-center gap-2 px-3 py-2 bg-ink text-bg-card font-mono font-bold text-sm"
+    >
+      <span
+        >{{ i18n.t(watching() && !done ? 'spora.replay' : 'spora.daily') }} ·
+        {{ ready() ? g.night.day : '—' }}</span
+      >
+      @if (!shared()) {
+        <span>{{ i18n.t('spora.best') }} {{ best() }}</span>
+      }
+    </div>
+    <div class="grid lg:grid-cols-[1fr_21rem]">
+      <div class="min-w-0 flex flex-col lg:border-r-2 border-ink">
+        <div class="stats">
+          <div class="bg-pop-yellow">
+            {{ i18n.t('spora.loop')
+            }}<strong>{{ watching() ? g.history.length : g.trams.length }} / {{ loops }}</strong>
+          </div>
+          <div [class.bg-pop-orange]="time() <= 10">
+            {{ i18n.t('spora.left') }}<strong data-testid="spora-time">{{ time() }} s</strong>
+          </div>
+          <div class="bg-pop-lime">
+            {{ i18n.t('spora.home')
+            }}<strong data-testid="spora-score">{{ g.delivered }} / {{ g.night.total }}</strong>
+          </div>
+        </div>
+        <app-spora-network [view]="board()" (selectStop)="choose($event)" />
+        <div
+          class="border-t-2 border-ink text-sm font-bold px-3 py-2 flex items-center gap-3 grow"
+          [class.bg-pop-sky]="rush()"
+        >
+          <span class="font-mono shrink-0">{{ rush() ? '●' : '00:30' }}</span>
+          <span>{{
+            i18n.t(
+              g.night.event === 'snow'
+                ? 'spora.snow'
+                : g.night.event === 'concert'
+                  ? 'spora.concert'
+                  : 'spora.hockey'
+            )
+          }}</span>
+        </div>
+      </div>
+      <div class="p-3 sm:p-4 flex flex-col gap-3 border-t-2 lg:border-t-0 border-ink min-w-0">
+        @if (done) {
+          <div role="status">
+            <h2 class="text-xl">
+              {{ i18n.t(history().length === loops ? 'spora.dawn' : 'spora.complete') }}
+            </h2>
+            <p class="mt-2">
+              {{
+                i18n.t('spora.result', {
+                  count: g.delivered,
+                  total: g.night.total,
+                  loops: history().length,
+                })
+              }}
+            </p>
+          </div>
+          @if (!shared() && history().length < loops) {
+            <button type="button" class="bg-pop-lime" (click)="next()">
+              {{ i18n.t('spora.next') }}
+            </button>
+          }
+          <button type="button" class="bg-pop-sky" (click)="replay()">
+            {{ i18n.t('spora.watch') }}
+          </button>
+          <button type="button" (click)="share()">
+            {{ i18n.t(copied() ? 'spora.copied' : 'spora.share') }}
+          </button>
+          @if (shareText()) {
+            <textarea
+              class="w-full border-2 p-2 text-sm"
+              [attr.aria-label]="i18n.t('spora.share')"
+              readonly
+              [value]="shareText()"
+              #result
+              (focus)="result.select()"
+            ></textarea>
+          }
+        } @else if (watching()) {
+          <h2 class="text-xl">{{ i18n.t('spora.replay') }}</h2>
+          <p>{{ i18n.t('spora.recorded', { count: history().length }) }}</p>
+          @if (state === 'ready') {
+            <button type="button" class="bg-pop-lime" (click)="toggle()">
+              {{ i18n.t('spora.watch') }}
+            </button>
+          }
+        } @else {
+          <div class="flex justify-between items-center gap-2">
+            <h2 class="text-xl" aria-live="polite">
+              {{ paused ? i18n.t('spora.paused') : (g.player.trip ? '→ ' : '') + stops[g.origin] }}
+            </h2>
+            <span class="font-mono text-sm font-bold"
+              >{{ i18n.t('spora.seats') }} {{ g.player.riders.length }}/{{ capacity }}</span
+            >
+          </div>
+          <p class="text-sm">
+            {{
+              i18n.t(
+                state === 'ready' ? 'spora.start' : g.player.trip ? 'spora.queue' : 'spora.dispatch'
+              )
+            }}
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            @for (o of options(); track o.key) {
+              <button
+                type="button"
+                class="turn"
+                [class.bg-pop-lime]="!o.late && g.queued !== o.to"
+                [class.bg-pop-yellow]="g.queued === o.to"
+                [attr.aria-pressed]="g.queued === o.to"
+                [disabled]="!ready() || o.late || paused"
+                (click)="choose(o.to)"
+              >
+                <span>{{ o.arrow }} {{ stops[o.to] }}</span>
+                <small>{{
+                  o.late
+                    ? i18n.t('spora.late')
+                    : i18n.t('spora.board', { count: o.count, direct: o.direct })
+                }}</small>
+                @if (o.wait && !o.late) {
+                  <small>{{ i18n.t('spora.wait', { seconds: o.seconds }) }}</small>
+                }
+              </button>
+            }
+          </div>
+          @if (g.queued !== null) {
+            <button type="button" (click)="clearTurn()">
+              {{ i18n.t('spora.cancel') }} · {{ stops[g.queued] }}
+            </button>
+          }
+        }
+        <div class="flex gap-2 flex-wrap">
+          @if (playing() && state === 'ready') {
+            <button type="button" class="grow" [disabled]="!ready()" (click)="run()">
+              {{ i18n.t('spora.hold') }}
+            </button>
+          }
+          @if (!done && state !== 'ready') {
+            <button type="button" class="grow" [class.bg-pop-yellow]="paused" (click)="toggle()">
+              {{ i18n.t(paused ? 'spora.resume' : 'spora.pause') }}
+            </button>
+            <button type="button" class="grow" (click)="finish()">
+              {{ i18n.t('spora.finish') }}
+            </button>
+          }
+          <button type="button" [attr.aria-pressed]="sound()" (click)="toggleSound()">
+            {{ i18n.t(sound() ? 'spora.soundOn' : 'spora.soundOff') }}
+          </button>
+          @if (paused && !watching()) {
+            <button type="button" (click)="reset(g.history)">{{ i18n.t('spora.retry') }}</button>
+          }
+        </div>
+        @if (!done) {
+          <div class="border-t-2 pt-3">
+            <h3 class="text-sm mb-2">{{ i18n.t('spora.connections') }}</h3>
+            @for (row of departures(); track row.line) {
+              <div class="flex gap-2 items-center text-sm font-bold mb-1">
+                <span
+                  class="border-2 px-1.5 font-mono"
+                  [style.background]="'var(--color-line-' + (row.line + 1) + ')'"
+                  >{{ row.line }}</span
+                >
+                <span>{{ stops[row.trip.from] }} → {{ stops[row.trip.to] }}</span>
+                <span class="ml-auto font-mono text-xs">{{
+                  row.seconds ? row.seconds + ' s' : i18n.t('spora.moving')
+                }}</span>
+              </div>
+            } @empty {
+              <p class="text-sm">{{ i18n.t(g.history.length ? 'spora.noMore' : 'spora.first') }}</p>
+            }
+          </div>
+        }
+        @if (shared()) {
+          <a class="font-bold underline" [href]="i18n.path('/spora')">{{
+            i18n.t('spora.today')
+          }}</a>
+        } @else if (history().length && (done || state === 'ready')) {
+          <div class="border-t-2 pt-3">
+            <p class="text-sm font-bold mb-2">{{ i18n.t('spora.rewind') }}</p>
+            <div class="flex gap-2 flex-wrap">
+              @for (route of history(); track $index) {
+                <button
+                  type="button"
+                  class="number"
+                  [class.bg-pop-orange]="rewindTo() === $index"
+                  (click)="rewindTo.set($index)"
+                >
+                  {{ $index + 1 }}
+                </button>
+              }
+            </div>
+            @if (rewindTo() !== null) {
+              <p class="text-sm my-2">{{ i18n.t('spora.warning', { loop: rewindTo()! + 1 }) }}</p>
+              <button type="button" class="bg-pop-orange" (click)="rewind(rewindTo()!)">
+                {{ i18n.t('spora.confirm') }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="mt-7 grid sm:grid-cols-3 gap-4 text-sm">
+    @for (tip of tips; track tip.title) {
+      <div>
+        <h2 class="mb-1 text-base">{{ i18n.t(tip.title) }}</h2>
+        <p>{{ i18n.t(tip.text) }}</p>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 448" fill="#fdfbf3" stroke="#131310" stroke-width="2" stroke-linejoin="round">
+  <defs>
+    <pattern id="water" width="56" height="32" patternUnits="userSpaceOnUse">
+      <rect width="56" height="32" fill="#74c0fc" stroke="none"/>
+      <path d="M4 10q4 4 8 0t8 0m10 16q4 4 8 0t8 0" fill="none" stroke="#1864ab"/>
+    </pattern>
+    <pattern id="blocks" width="79" height="67" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)">
+      <rect width="79" height="67" stroke="none"/>
+      <path fill="#f2efe5" stroke="#dfdbce" d="M4 4h39v24H4zM51 4h24v59H51zM4 36h39v27H4z"/>
+    </pattern>
+    <g id="tree">
+      <path d="M0 0v-14" stroke-width="3"/>
+      <path fill="#a8e84a" d="M0-29Q-17-4 0-6Q17-4 0-29Z"/>
+    </g>
+    <g id="grove"><use href="#tree"/><use href="#tree" x="17" y="6"/><use href="#tree" x="34" y="-2"/></g>
+    <g id="boat">
+      <path fill="#ffd43b" d="M0 0h62L51 11H9Z"/>
+      <path d="M10 0v-12h36l6 12ZM19-12v-8h14v8M17-6h5m5 0h5m5 0h5" />
+      <path d="M5 15h51"/>
+    </g>
+  </defs>
+  <rect width="720" height="448" fill="url(#water)" stroke="none"/>
+  <path fill="url(#blocks)" d="M-5-5H725V94l-39 16-19 38-41 4-11 21 55 15 34 48-40 38 14 29-34 25-42-10-10 18 27 24-19 22-57-14-36 37-30-13-34 22-57 2-23 23-66-22-21 7-43-44-13-38-44 10-49-33-10 13 48 32-35 48-57-3-31 31-53-48 61-72-9-33-22-20-45 21-40-29V140l34-14 3-44-42-19Z"/>
+  <path fill="url(#water)" d="M425-4l-7 54 37 17-11 37-30 20 24 31 28-6 15-37 34-32-53-43 4-41M182 107l36-20 35 33 4 33-54 31-27-33Z"/>
+  <path fill="#a8e84a" d="M48 9h131l-21 40-97-6ZM248 239l52 23-15 58-67-36ZM499 114l53 25-28 45-59-20ZM30 158l35-10 11 31-38 17ZM655 382l22-24 38 24-24 27-44-3Z"/>
+  <use href="#grove" x="77" y="35"/><use href="#grove" x="474" y="156"/><use href="#grove" x="241" y="285"/>
+  <use href="#tree" x="274" y="264"/><use href="#grove" x="660" y="393"/>
+  <use href="#tree" x="47" y="177"/><use href="#tree" x="571" y="36"/><use href="#tree" x="648" y="67"/>
+  <use href="#boat" x="14" y="336"/><use href="#boat" x="538" y="422"/>
+  <!-- Stadium tower and the cathedral -->
+  <g transform="translate(255 60)">
+    <path d="M-10 0l4-45H6L10 0ZM-11-46h22v-9h-22ZM0-55v-9M0-38v30M-17 0h34"/>
+    <path d="M-6-50H6" stroke-width="4"/>
+  </g>
+  <g transform="translate(474 306)">
+    <path d="M-39 0h78v-23h-78ZM-34-23v-14h12v14m44 0v-14h12v14M-13-29v-16h26v16M0-60v-13"/>
+    <path fill="#63e6be" d="M-16-45Q-16-59 0-64Q16-59 16-45ZM-36-37q8-18 16 0ZM20-37q8-18 16 0Z"/>
+    <path d="M-25-20L0-36l25 16ZM-18-20V0m9 0v-20M0-20V0m9 0v-20M18-20V0M-44 4h88M-48 9h96"/>
+  </g>
+</svg>
