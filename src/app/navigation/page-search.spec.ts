@@ -21,8 +21,8 @@ describe('suggestPages', () => {
   });
 
   it('lists names that start with the typed text first, then names containing it', () => {
-    // "Sorting" and "Snake" start with "s"; "ASCII", "Electricity" and others only contain it.
-    expect(paths('s').slice(0, 3)).toEqual(['snake', 'sorting', 'searching']);
+    // "Sorting", "SPORA" and "Snake" start with "s"; "ASCII", "Electricity" and others only contain it.
+    expect(paths('s').slice(0, 4)).toEqual(['snake', 'spora', 'sorting', 'searching']);
     // "Tram Map" has a word that starts with "map"; the rest match by description or keywords.
     expect(paths('ar')[0]).toBe('ascii');
     expect(paths('map')[0]).toBe('trams');

@@ -14,6 +14,7 @@ const NAV_ROUTES = [
   { label: 'ASCII', path: '/ascii', heading: 'ASCII Art' },
   { label: 'Local AI Chat', path: '/chat', heading: 'Local AI Chat' },
   { label: 'Snake', path: '/snake', heading: 'Snake Game' },
+  { label: 'SPORA', path: '/spora', heading: 'SPORA' },
   { label: 'Pet', path: '/pet', heading: 'Virtual Pet' },
 ] as const;
 
@@ -94,7 +95,7 @@ test.describe('Explore navigation', () => {
     await expect(dialog.getByRole('status')).toHaveText('No matching pages. Try another search.');
     await expect(dialog.getByRole('option')).toHaveCount(0);
     await search.fill('games');
-    await expect(dialog.getByRole('option')).toHaveCount(2);
+    await expect(dialog.getByRole('option')).toHaveCount(3);
     await dialog.locator('a[href="/snake"]').click();
     await expect(page).toHaveURL(/\/snake$/);
     await expect(dialog).not.toBeVisible();
@@ -218,7 +219,7 @@ test.describe('Explore navigation', () => {
   test('homepage cards expose all destinations and use normal links', async ({ page }) => {
     await page.goto('/');
     const directory = page.locator('app-home app-page-directory');
-    await expect(directory.getByRole('link')).toHaveCount(13);
+    await expect(directory.getByRole('link')).toHaveCount(14);
     await expect(directory.getByRole('heading', { level: 3 })).toHaveText([
       'Everyday',
       'Experiments',
@@ -233,7 +234,7 @@ test.describe('Explore navigation', () => {
   test('Surprise me opens a different experiment or game', async ({ page }) => {
     await page.getByRole('button', { name: 'Explore', exact: true }).click();
     await page.getByRole('button', { name: 'Surprise me', exact: true }).click();
-    await expect(page).toHaveURL(/\/(ascii|sorting|searching|pathfinding|snake|pet)$/);
+    await expect(page).toHaveURL(/\/(ascii|sorting|searching|pathfinding|chat|snake|spora|pet)$/);
     await expect(page.getByRole('dialog')).not.toBeVisible();
   });
 

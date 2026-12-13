@@ -45,6 +45,7 @@ src/app/
 │   ├── github.component.ts      # GitHub activity (GitHub REST API)
 │   ├── ascii.component.ts       # Procedural ASCII art generator
 │   ├── chat.component.ts        # AI chat with a model that runs in the browser
+│   ├── spora.component.ts       # Daily Helsinki tram game
 │   ├── snake.component.ts       # Classic Snake game
 │   ├── pet.component.ts         # Virtual pet simulator
 │   ├── sorting.component.ts     # Sorting algorithms visualizer
@@ -63,6 +64,7 @@ src/app/
 ├── sorting/                  # Sorting algorithms, metadata and event generators
 ├── searching/                # Search algorithms and event generators
 ├── pathfinding/              # Weighted grid algorithms and event generators
+├── spora/                    # Timetable simulation, replay format and SVG network
 ├── trams/                    # Tram map grid, ASCII rasteriser, MQTT client, HFP parsing and live feed
 │   └── components/           # The tram page's parts: controls, toolbar, map canvas, details, legend
 ├── departures/               # Digitransit GraphQL queries, response parsing and recent stops
@@ -198,6 +200,14 @@ The `/ascii` page procedurally generates ASCII art using eight algorithms:
 - **Island Contours** — a height field shaped with three radial quadratic/parabolic falloff island bumps plus layered sine noise, rendered as a topographic map: contour lines are detected by comparing each cell's elevation band against its neighbours, and each band is drawn with an elevation-appropriate character.
 
 Characters reveal via a smooth radial wave animation from centre outward. Each generation uses a random seed for unique results.
+
+## SPORA
+
+Open `/spora` or `/fi/spora` to play a daily Helsinki tram challenge. Tap a green stop or use the arrow keys to depart. Choose a turn while moving to queue it. Press **P** to pause or resume. The optional bell sounds when passengers reach home.
+
+Each 60-second loop starts with the same crowds. Drive a new tram alongside your earlier runs and maximize the number of people home in one minute. Each tram takes up to eight passengers closer to their destinations. Riders can transfer at any stop. The earlier trams reserve their tracks, so a conflicting turn waits until the track is free. **Skip to end** simulates the remaining time with the current orders. Rewinding a loop erases that route and all later ones after confirmation.
+
+The Helsinki calendar date determines the crowd and the event at 30 seconds. The nine-stop schematic uses simulated demand and needs no live transit feed or API key. The simulation advances at 20 ticks per second. A replay stores the date, departure ticks and next stops in the URL fragment. Opening a replay leaves the viewer’s save untouched. The browser remembers completed daily routes (`spora-daily`) and the best daily score (`spora-best`) when storage is available.
 
 ## Snake Game Page
 

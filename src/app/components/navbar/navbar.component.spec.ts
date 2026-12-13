@@ -107,7 +107,7 @@ describe('NavbarComponent', () => {
     component.open();
     fixture.detectChanges();
     expect(search.value).toBe('');
-    expect(element.querySelectorAll('dialog a')).toHaveLength(13);
+    expect(element.querySelectorAll('dialog a')).toHaveLength(14);
   });
 
   it('suggests pages while typing part of a name, best match first, with the match marked', () => {
@@ -249,9 +249,15 @@ describe('NavbarComponent', () => {
     await router.navigateByUrl('/ascii');
     const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
     component.surprise();
-    expect(['/sorting', '/searching', '/pathfinding', '/chat', '/snake', '/pet']).toContain(
-      navigate.mock.calls[0][0],
-    );
+    expect([
+      '/sorting',
+      '/searching',
+      '/pathfinding',
+      '/chat',
+      '/snake',
+      '/spora',
+      '/pet',
+    ]).toContain(navigate.mock.calls[0][0]);
   });
 
   it('restores scrolling when destroyed while open', () => {
