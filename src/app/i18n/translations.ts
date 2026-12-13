@@ -42,6 +42,8 @@ export const EN_TRANSLATIONS = {
   'explore.snakeKeywords': 'games arcade retro',
   'explore.sporaDescription': 'Drive the midnight tram with your past selves',
   'explore.sporaKeywords': 'games strategy Helsinki time loop tram puzzle',
+  'explore.evolutionDescription': 'Guide three creature families through eight generations',
+  'explore.evolutionKeywords': 'games evolution survival pixel natural selection simulation',
   'explore.petDescription': 'Meet your digital companion',
   'explore.petKeywords': 'games animal companion',
   'explore.sortingDescription': 'Watch algorithms in action',
@@ -83,7 +85,7 @@ export const EN_TRANSLATIONS = {
     'No cookies or analytics. Your settings stay in this browser, and pages with live data fetch it from its source.',
   'cookie.details': 'Details',
   'cookie.storage':
-    "This site sets no cookies and has no analytics. Your browser's localStorage keeps only your settings: language, tram map view, recent departure stops, appliance run settings, virtual pet, Snake high score, SPORA routes and daily best and that you have read this note. The AI chat's model, if you download it, stays in your browser's cache storage until you delete it on that page.",
+    "This site sets no cookies and has no analytics. Your browser's localStorage keeps only your settings: language, tram map view, recent departure stops, appliance run settings, virtual pet, Snake high score, SPORA routes and daily best, Evolution.exe record and that you have read this note. The AI chat's model, if you download it, stays in your browser's cache storage until you delete it on that page.",
   'cookie.services':
     'Pages with live data fetch it straight from the source, which sees your IP address: Open-Meteo (weather and location search), a Cloudflare Worker in front of Pörssisähkö (electricity prices), a Cloudflare Worker in front of Digitransit (departures), GitHub, catfact.ninja, HSL (live trams) and Hugging Face (the AI chat model, only when you download it). Fonts are served from this site.',
   'cookie.accept': 'Got it',
@@ -116,6 +118,8 @@ export const EN_TRANSLATIONS = {
     'The classic Snake game in the browser, with keyboard, swipe and on-screen controls.',
   'meta.spora':
     'Play SPORA, a daily Helsinki tram game. Get passengers home in ten one-minute loops as your earlier trams replay their routes.',
+  'meta.evolution':
+    'Play Evolution.exe. Help tiny creatures forage, pass on their traits and survive eight changing seasons in a pixel art meadow.',
   'meta.pet': 'Hatch and look after a virtual pet that lives in your browser.',
   'meta.sorting':
     'Watch Bubble, Insertion, Merge and Quick Sort work step by step, with complexity notes.',
@@ -138,6 +142,7 @@ export const EN_TRANSLATIONS = {
   'chat.title': 'Local AI Chat',
   'snake.title': 'Snake Game',
   'spora.title': 'SPORA',
+  'evolution.title': 'Evolution.exe',
   'pet.title': 'Virtual Pet',
   'sorting.title': 'Sorting Algorithms',
   'searching.title': 'Search Algorithms',

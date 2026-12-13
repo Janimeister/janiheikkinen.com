@@ -17,6 +17,8 @@ const PAGES = [
   '/snake',
   '/spora',
   '/fi/spora',
+  '/evolution',
+  '/fi/evolution',
   '/pet',
   '/sorting',
   '/searching',

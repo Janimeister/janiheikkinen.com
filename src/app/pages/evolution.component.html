@@ -1,0 +1,227 @@
+@let w = world();
+@let setup = phase() === 'setup';
+@let done = phase() === 'report';
+@let paused = phase() === 'paused';
+<section class="relative max-w-6xl mx-auto px-3 sm:px-6 pt-28 pb-16">
+  <app-page-header titleKey="evolution.title" subtitleKey="evolution.subtitle" marker="lime" />
+  <div #panel class="brutal-border brutal-shadow bg-bg-card">
+    <div
+      class="flex flex-wrap justify-between items-center gap-2 px-3 py-2 bg-ink text-bg-card font-mono font-bold text-sm"
+    >
+      <span>{{ i18n.t('evolution.world') }} #{{ w.seed }}</span>
+      <span>{{ i18n.t('evolution.best') }} {{ best() || '—' }}</span>
+    </div>
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="min-w-0 lg:border-r-2 border-ink">
+        <div class="stats">
+          <div class="bg-pop-yellow">
+            {{ i18n.t('evolution.generation')
+            }}<strong data-testid="evo-generation">{{ w.generation }} / {{ generations }}</strong>
+          </div>
+          <div>
+            {{ i18n.t('evolution.alive')
+            }}<strong>{{ alive().length }} / {{ w.creatures.length }}</strong>
+          </div>
+          <div class="bg-pop-sky">
+            {{ i18n.t('evolution.time')
+            }}<strong data-testid="evo-time">{{ remaining() }} s</strong>
+          </div>
+        </div>
+        <div class="relative">
+          <canvas
+            #field
+            class="block w-full"
+            [class.cursor-crosshair]="!setup && !done && w.drops"
+            [width]="width"
+            [height]="height"
+            (click)="feedAt($event)"
+            role="img"
+            [attr.aria-label]="
+              i18n.t('evolution.field', { alive: alive().length, food: w.food.length })
+            "
+          ></canvas>
+          @if (paused) {
+            <strong
+              class="absolute left-3 top-3 bg-pop-yellow brutal-border px-3 py-1 pointer-events-none"
+              >{{ i18n.t('evolution.paused') }}</strong
+            >
+          }
+          <div
+            class="absolute bottom-0 left-0 h-1 bg-ink"
+            [style.width.%]="(w.tick / duration) * 100"
+          ></div>
+        </div>
+        <div
+          class="flex items-center justify-between gap-2 border-t-2 border-ink px-3 py-2 text-sm font-bold"
+        >
+          <span>{{ i18n.t(seasons[w.season]) }}</span>
+          <span class="shrink-0 font-mono"
+            >{{ i18n.t('evolution.berries') }} {{ w.food.length }}</span
+          >
+        </div>
+      </div>
+      <div class="flex flex-col gap-3 p-3 sm:p-4 border-t-2 lg:border-t-0 min-w-0">
+        @if (done) {
+          <div role="status">
+            <h2 class="text-xl">
+              {{ i18n.t(w.result ? results[w.result!] : 'evolution.report') }}
+            </h2>
+            <p class="mt-1 text-sm">
+              {{
+                i18n.t('evolution.born', {
+                  count: current().population,
+                  families: current().diversity,
+                })
+              }}
+            </p>
+          </div>
+          @for (row of report(); track row.name) {
+            <div
+              class="flex items-center gap-3 border-2 px-3 py-1"
+              [style.background]="colors[row.name]"
+            >
+              <app-creature [family]="row.name" />
+              <strong class="capitalize">{{ row.name }}</strong>
+              <span class="ml-auto font-mono font-bold">{{ row.from }} → {{ row.to }}</span>
+            </div>
+          }
+          @if (w.result) {
+            <p class="text-sm">{{ i18n.t('evolution.target', { goal: goal }) }}</p>
+            <button type="button" class="bg-pop-lime" (click)="restart(true)">
+              {{ i18n.t('evolution.retry') }}
+            </button>
+            <button type="button" (click)="restart(false)">{{ i18n.t('evolution.new') }}</button>
+          } @else {
+            <p class="text-sm">{{ i18n.t('evolution.inherit') }}</p>
+            <button type="button" class="bg-pop-lime" (click)="next()">
+              {{ i18n.t('evolution.next') }}
+            </button>
+          }
+        } @else if (setup) {
+          <h2 class="text-lg">{{ i18n.t('evolution.family') }}</h2>
+          <div class="grid grid-cols-3 gap-2">
+            @for (group of groups(); track group.name) {
+              <button
+                type="button"
+                class="family capitalize"
+                [attr.aria-pressed]="family() === group.name"
+                [disabled]="!group.count"
+                [style.background]="family() === group.name ? colors[group.name] : null"
+                (click)="selectFamily(group.name)"
+              >
+                <app-creature [family]="group.name" />
+                {{ group.name }} · {{ group.count }}
+              </button>
+            }
+          </div>
+          <h2 class="text-lg">{{ i18n.t('evolution.trait') }}</h2>
+          <div class="grid gap-2">
+            @for (t of traits(); track t.key) {
+              <button
+                type="button"
+                class="flex gap-2 items-center"
+                [attr.aria-pressed]="trait() === t.key"
+                [disabled]="t.full"
+                [class.bg-pop-yellow]="trait() === t.key"
+                (click)="trait.set(t.key)"
+              >
+                <span>{{ i18n.t(traitNames[t.key]) }}</span>
+                <span class="meter" aria-hidden="true"
+                  ><span [style.width.%]="(100 * t.mean) / max"></span
+                ></span>
+                <span class="font-mono">{{ t.mean.toFixed(1) }}/{{ max }}</span>
+              </button>
+            }
+          </div>
+          <p class="text-sm">{{ i18n.t(effects[trait()]) }}</p>
+          <button type="button" class="bg-pop-lime mt-auto" (click)="start()">
+            {{ i18n.t('evolution.start') }}
+          </button>
+          @if (w.generation === 1) {
+            <button type="button" class="text-sm" (click)="restart(false)">
+              {{ i18n.t('evolution.new') }}
+            </button>
+          }
+        } @else {
+          <h2 class="text-lg" aria-live="polite">{{ i18n.t('evolution.food', { n: w.drops }) }}</h2>
+          <p class="text-sm">{{ i18n.t('evolution.help') }}</p>
+          <div class="grid grid-cols-3 gap-2">
+            @for (group of groups(); track group.name) {
+              <button
+                type="button"
+                class="family capitalize"
+                [disabled]="!w.drops || !group.weakest"
+                [style.background]="colors[group.name]"
+                (click)="feed(group.weakest!.x, group.weakest!.y)"
+              >
+                <app-creature [family]="group.name" />
+                {{ group.name }} · {{ group.count }}
+              </button>
+            }
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="bg-pop-yellow" (click)="paused ? start() : pause()">
+              {{ i18n.t(paused ? 'evolution.resume' : 'evolution.pause') }}
+            </button>
+            <button type="button" (click)="speed.set(speed() === 1 ? 3 : 1)">
+              {{ i18n.t('evolution.rate') }} {{ speed() }}×
+            </button>
+          </div>
+          <button type="button" (click)="skip()">{{ i18n.t('evolution.skip') }}</button>
+          <div class="border-t-2 pt-2">
+            <h3 class="text-sm">{{ i18n.t('evolution.forecast') }}</h3>
+            <div class="flex justify-between font-mono font-bold text-sm mt-1">
+              @for (group of groups(); track group.name) {
+                <span class="capitalize">{{ group.name }} {{ group.offspring }}</span>
+              }
+            </div>
+            <p class="text-sm mt-2">{{ i18n.t('evolution.estimate') }}</p>
+            @if (cropIn(); as seconds) {
+              <p class="text-sm font-bold mt-2">{{ i18n.t('evolution.harvest', { seconds }) }}</p>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="mt-7 grid md:grid-cols-2 gap-5">
+    <div class="brutal-border brutal-shadow-sm bg-bg-card p-4">
+      <h2 class="text-lg mb-3">{{ i18n.t('evolution.history') }}</h2>
+      <div class="grid grid-cols-9 gap-1">
+        @for (row of w.history; track $index) {
+          <div class="flex flex-col justify-end text-center text-xs font-mono font-bold h-32">
+            <span>{{ row.population }}</span>
+            <div
+              class="brutal-border flex flex-col-reverse"
+              [style.height.px]="row.population * 2.5"
+            >
+              @for (group of groups(); track group.name) {
+                <span
+                  [style.background]="colors[group.name]"
+                  [style.flex-grow]="row.counts[group.name]"
+                >
+                  <span class="sr-only">{{ group.name }} {{ row.counts[group.name] }}</span>
+                </span>
+              }
+            </div>
+            <span class="mt-1">{{ $index === 0 ? 'F₀' : $index }}</span>
+          </div>
+        }
+      </div>
+      <div class="flex gap-4 mt-3">
+        @for (group of groups(); track group.name) {
+          <span class="text-sm font-bold capitalize flex gap-1 items-center"
+            ><span class="w-3 h-3 border-2" [style.background]="colors[group.name]"></span
+            >{{ group.name }}</span
+          >
+        }
+      </div>
+    </div>
+    <div class="text-sm space-y-3">
+      <h2 class="text-lg">{{ i18n.t('evolution.guide') }}</h2>
+      <p>{{ i18n.t('evolution.rules') }}</p>
+      <p>{{ i18n.t('evolution.inherit') }}</p>
+      <p>{{ i18n.t('evolution.target', { goal: goal }) }}</p>
+    </div>
+  </div>
+</section>

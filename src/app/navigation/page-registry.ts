@@ -164,6 +164,17 @@ export const SITE_PAGES: readonly SitePage[] = [
     loadComponent: () => import('../pages/spora.component').then((m) => m.SporaPageComponent),
   },
   {
+    path: 'evolution',
+    titleKey: 'evolution.title',
+    metaKey: 'meta.evolution',
+    labelKey: 'evolution.title',
+    descriptionKey: 'explore.evolutionDescription',
+    keywordsKey: 'explore.evolutionKeywords',
+    group: 'play',
+    loadComponent: () =>
+      import('../pages/evolution.component').then((m) => m.EvolutionPageComponent),
+  },
+  {
     path: 'pet',
     titleKey: 'pet.title',
     metaKey: 'meta.pet',
