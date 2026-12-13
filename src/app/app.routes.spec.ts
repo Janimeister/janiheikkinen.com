@@ -13,6 +13,7 @@ const EXPECTED_ROUTES = [
   'chat',
   'snake',
   'spora',
+  'evolution',
   'pet',
   'sorting',
   'searching',

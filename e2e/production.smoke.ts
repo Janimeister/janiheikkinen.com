@@ -8,6 +8,8 @@ for (const route of [
   { path: '/trams', status: 200, selector: '[data-testid="tram-map"]', text: 'KALLIO' },
   { path: '/spora', status: 200, selector: 'app-spora-network', text: 'Pasila' },
   { path: '/fi/spora', status: 200, selector: 'app-spora-network', text: 'Asema' },
+  { path: '/evolution', status: 200, selector: 'app-evolution-page', text: 'Run generation' },
+  { path: '/fi/evolution', status: 200, selector: 'app-evolution-page', text: 'Aloita sukupolvi' },
   // Finnish pages are files of their own, under /fi.
   { path: '/fi/', status: 200, selector: 'app-home h2', text: 'Mitä haluat tutkia?' },
   { path: '/fi/weather', status: 200, selector: 'h1', text: 'Sääolosuhteet' },

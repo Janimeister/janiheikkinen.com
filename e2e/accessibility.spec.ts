@@ -19,6 +19,7 @@ const PAGES = [
   { path: '/chat', name: 'Chat', waitSection: 'Conversation' },
   { path: '/snake', name: 'Snake', waitSection: null },
   { path: '/spora', name: 'SPORA', waitSection: null },
+  { path: '/evolution', name: 'Evolution.exe', waitSection: null },
   { path: '/pet', name: 'Pet', waitSection: null },
   {
     path: '/third-party-notices',

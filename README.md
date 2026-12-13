@@ -45,6 +45,7 @@ src/app/
 │   ├── github.component.ts      # GitHub activity (GitHub REST API)
 │   ├── ascii.component.ts       # Procedural ASCII art generator
 │   ├── chat.component.ts        # AI chat with a model that runs in the browser
+│   ├── evolution.component.ts   # Pixel meadow survival game
 │   ├── spora.component.ts       # Daily Helsinki tram game
 │   ├── snake.component.ts       # Classic Snake game
 │   ├── pet.component.ts         # Virtual pet simulator
@@ -64,6 +65,7 @@ src/app/
 ├── sorting/                  # Sorting algorithms, metadata and event generators
 ├── searching/                # Search algorithms and event generators
 ├── pathfinding/              # Weighted grid algorithms and event generators
+├── evolution/                # Inheritance, foraging, seasons and pixel art renderer
 ├── spora/                    # Timetable simulation, replay format and SVG network
 ├── trams/                    # Tram map grid, ASCII rasteriser, MQTT client, HFP parsing and live feed
 │   └── components/           # The tram page's parts: controls, toolbar, map canvas, details, legend
@@ -200,6 +202,16 @@ The `/ascii` page procedurally generates ASCII art using eight algorithms:
 - **Island Contours** — a height field shaped with three radial quadratic/parabolic falloff island bumps plus layered sine noise, rendered as a topographic map: contour lines are detected by comparing each cell's elevation band against its neighbours, and each band is drawn with an elevation-appropriate character.
 
 Characters reveal via a smooth radial wave animation from centre outward. Each generation uses a random seed for unique results.
+
+## Evolution.exe
+
+Open `/evolution` or `/fi/evolution` under **Play**. Guide Pip, Fin and Bud through eight generations. The goal is to finish winter with at least 20 offspring from at least two families.
+
+- Before each generation, boost one family’s speed, sight or stamina. Speed and sight improve foraging at an energy cost. Stamina slows energy loss.
+- Berries ripen at the start and again after three and seven seconds. Place three extra berries by tapping the meadow or use a family button to place one by its weakest member. You can pause, switch between 1× and 3× playback, or simulate the remaining time immediately.
+- Each surviving creature has one child per two berries eaten, up to two children. Children inherit their parent’s traits and have a 50% chance of a one-point mutation, bounded to 1–6. The meadow holds 36 creatures. The population chart starts with the 15 founders and adds a column after each generation.
+
+The game starts in world 42. **New world** changes the seed. **Retry this world** reuses the seed so you can test different decisions. The simulation runs at 30 fixed steps per second and the canvas renders independently. Only the largest winning population is saved in browser storage (`evolution-best`). Reloading starts a fresh game.
 
 ## SPORA
 

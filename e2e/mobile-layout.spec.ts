@@ -14,6 +14,7 @@ const PAGES = [
   'chat',
   'snake',
   'spora',
+  'evolution',
   'pet',
   'sorting',
   'searching',
