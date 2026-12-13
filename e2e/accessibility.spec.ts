@@ -21,6 +21,7 @@ const PAGES = [
   { path: '/spora', name: 'SPORA', waitSection: null },
   { path: '/evolution', name: 'Evolution.exe', waitSection: null },
   { path: '/orbital', name: 'Orbital', waitSection: null },
+  { path: '/packet-panic', name: 'Packet Panic', waitSection: null },
   { path: '/pet', name: 'Pet', waitSection: null },
   {
     path: '/third-party-notices',

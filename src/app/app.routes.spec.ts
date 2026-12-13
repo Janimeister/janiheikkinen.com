@@ -15,6 +15,7 @@ const EXPECTED_ROUTES = [
   'spora',
   'evolution',
   'orbital',
+  'packet-panic',
   'pet',
   'sorting',
   'searching',

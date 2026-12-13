@@ -17,6 +17,7 @@ const NAV_ROUTES = [
   { label: 'SPORA', path: '/spora', heading: 'SPORA' },
   { label: 'Evolution.exe', path: '/evolution', heading: 'Evolution.exe' },
   { label: 'Orbital', path: '/orbital', heading: 'Orbital' },
+  { label: 'Packet Panic', path: '/packet-panic', heading: 'Packet Panic' },
   { label: 'Pet', path: '/pet', heading: 'Virtual Pet' },
 ] as const;
 
@@ -97,7 +98,7 @@ test.describe('Explore navigation', () => {
     await expect(dialog.getByRole('status')).toHaveText('No matching pages. Try another search.');
     await expect(dialog.getByRole('option')).toHaveCount(0);
     await search.fill('games');
-    await expect(dialog.getByRole('option')).toHaveCount(5);
+    await expect(dialog.getByRole('option')).toHaveCount(6);
     await dialog.locator('a[href="/snake"]').click();
     await expect(page).toHaveURL(/\/snake$/);
     await expect(dialog).not.toBeVisible();
@@ -221,7 +222,7 @@ test.describe('Explore navigation', () => {
   test('homepage cards expose all destinations and use normal links', async ({ page }) => {
     await page.goto('/');
     const directory = page.locator('app-home app-page-directory');
-    await expect(directory.getByRole('link')).toHaveCount(16);
+    await expect(directory.getByRole('link')).toHaveCount(17);
     await expect(directory.getByRole('heading', { level: 3 })).toHaveText([
       'Everyday',
       'Experiments',
@@ -237,7 +238,7 @@ test.describe('Explore navigation', () => {
     await page.getByRole('button', { name: 'Explore', exact: true }).click();
     await page.getByRole('button', { name: 'Surprise me', exact: true }).click();
     await expect(page).toHaveURL(
-      /\/(ascii|sorting|searching|pathfinding|chat|snake|spora|evolution|orbital|pet)$/,
+      /\/(ascii|sorting|searching|pathfinding|chat|snake|spora|evolution|orbital|packet-panic|pet)$/,
     );
     await expect(page.getByRole('dialog')).not.toBeVisible();
   });
