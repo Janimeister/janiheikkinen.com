@@ -155,22 +155,25 @@ test.describe('Electricity Page in a tab that stays open', () => {
     await page.goto('/electricity');
     const bars = page.getByTestId('chart-bar');
     await expect(bars).toHaveCount(96);
-    const zero = (await page.getByTestId('chart-zero-line').boundingBox())!;
-    const box = async (i: number) => (await bars.nth(i).boundingBox())!;
-    const [minus12, minus1, nothing, plus10] = [
-      await box(0),
-      await box(4),
-      await box(8),
-      await box(40),
-    ];
+    // Measure everything in one frame, even while the chart is sliding into view.
+    const { baseline, samples } = await page.getByTestId('chart-zero-line').evaluate((line) => {
+      const bars = document.querySelectorAll('[data-testid="chart-bar"]');
+      return {
+        baseline: line.getBoundingClientRect().bottom,
+        samples: [0, 4, 8, 40].map((i) => {
+          const { top, bottom, height } = bars[i].getBoundingClientRect();
+          return { top, bottom, height };
+        }),
+      };
+    });
+    const [minus12, minus1, nothing, plus10] = samples;
 
-    // Negative bars hang from the zero line, their heights in proportion to the price.
-    for (const bar of [minus12, minus1]) {
-      expect(Math.abs(bar.y - (zero.y + zero.height / 2))).toBeLessThanOrEqual(2);
+    // Both signs meet the same baseline, allowing for subpixel rounding.
+    for (const edge of [minus12.top, minus1.top, plus10.bottom]) {
+      expect(Math.abs(edge - baseline)).toBeLessThan(0.5);
     }
     expect(minus12.height / minus1.height).toBeGreaterThan(8);
     expect(nothing.height).toBeLessThan(minus1.height);
-    expect(plus10.y + plus10.height).toBeLessThanOrEqual(zero.y + zero.height);
     await expect(page.getByTestId('chart-y-axis')).toContainText('0');
     // The numbers stay available.
     await expect(page.getByRole('button', { name: /00:00: -12\.00 c\/kWh/ })).toHaveCount(1);
