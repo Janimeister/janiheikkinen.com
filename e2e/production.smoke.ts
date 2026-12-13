@@ -10,6 +10,8 @@ for (const route of [
   { path: '/fi/spora', status: 200, selector: 'app-spora-network', text: 'Asema' },
   { path: '/evolution', status: 200, selector: 'app-evolution-page', text: 'Run generation' },
   { path: '/fi/evolution', status: 200, selector: 'app-evolution-page', text: 'Aloita sukupolvi' },
+  { path: '/orbital', status: 200, selector: 'app-orbital-page', text: 'Launch satellite' },
+  { path: '/fi/orbital', status: 200, selector: 'app-orbital-page', text: 'Lähetä satelliitti' },
   // Finnish pages are files of their own, under /fi.
   { path: '/fi/', status: 200, selector: 'app-home h2', text: 'Mitä haluat tutkia?' },
   { path: '/fi/weather', status: 200, selector: 'h1', text: 'Sääolosuhteet' },

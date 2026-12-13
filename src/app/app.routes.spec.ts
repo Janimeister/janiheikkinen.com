@@ -14,6 +14,7 @@ const EXPECTED_ROUTES = [
   'snake',
   'spora',
   'evolution',
+  'orbital',
   'pet',
   'sorting',
   'searching',
