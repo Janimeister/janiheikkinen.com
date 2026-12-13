@@ -52,8 +52,9 @@
 
 /* ── Base ── */
 html {
-  scroll-behavior: smooth;
-  /* Whatever is scrolled to, focused controls included, stays clear of the fixed header. */
+  /* Keep keyboard scrolling instant. A second Tab can interrupt a smooth scroll in WebKit. */
+  scroll-behavior: auto;
+  /* Keep focus clear of the fixed header. */
   scroll-padding-top: 5rem;
 }
 /* Where the header wraps onto a second row (see the navbar). */
@@ -262,9 +263,6 @@ h3 {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-  html {
-    scroll-behavior: auto;
   }
   /* Disable all hover/active interaction transforms */
   .brutal-hover:hover:not(:disabled),

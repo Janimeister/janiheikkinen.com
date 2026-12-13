@@ -5,7 +5,7 @@ import { expect, test } from './api-mocks';
 function focusIsVisible(page: Page) {
   return page.evaluate(() => {
     const element = document.activeElement as HTMLElement | null;
-    if (!element || element === document.body) return { ok: true, label: 'body' };
+    if (!element || element === document.body) return { ok: false, label: 'body' };
     const box = element.getBoundingClientRect();
     const x = Math.min(Math.max(box.left + box.width / 2, 0), window.innerWidth - 1);
     const y = Math.min(Math.max(box.top + Math.min(box.height / 2, 10), 0), window.innerHeight - 1);
@@ -54,7 +54,7 @@ test.describe('Privacy note on a first visit', () => {
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         for (let i = 0; i < 14; i++) {
           await page.keyboard.press('Tab');
-          // Scrolling to the focused control is smooth; wait for it to arrive.
+          // Allow the browser to paint the newly focused control before hit-testing.
           await expect
             .poll(async () => {
               const focus = await focusIsVisible(page);

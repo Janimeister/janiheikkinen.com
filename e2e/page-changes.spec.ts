@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './api-mocks';
+import { API, expect, test } from './api-mocks';
 import { mockHfpBroker } from './hfp-broker';
 
 const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
@@ -26,7 +26,8 @@ test.describe('Moving between pages', () => {
       const before = await scrollY(page);
       expect(before).toBeGreaterThan(100);
 
-      await link.click();
+      await link.focus();
+      await page.keyboard.press('Enter');
       await expect(page).toHaveURL(/\/sorting$/);
       const heading = page.locator('main h1');
       await expect(heading).toHaveText('Sorting Algorithms');
@@ -39,11 +40,64 @@ test.describe('Moving between pages', () => {
       await page.goBack();
       await expect(page).toHaveURL(/\/$/);
       await expect.poll(async () => Math.abs((await scrollY(page)) - before)).toBeLessThan(5);
+      await expect(link).toBeFocused();
+      await expect(link).toBeInViewport();
 
       await page.goForward();
       await expect(page).toHaveURL(/\/sorting$/);
       await expect.poll(() => scrollY(page)).toBe(0);
     });
+  }
+
+  for (const interrupted of [false, true]) {
+    test(
+      interrupted
+        ? 'stops restoring when the visitor scrolls'
+        : 'restores the footer after prices load',
+      async ({ page }) => {
+        await page.goto('/electricity');
+        const bars = page.getByTestId('table-bar');
+        await expect(bars).toHaveCount(96);
+        const notices = page.locator('app-footer a');
+        await notices.scrollIntoViewIfNeeded();
+        await notices.focus();
+        const before = await scrollY(page);
+        await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(/\/third-party-notices$/);
+        await expect(page.locator('main h1')).toBeFocused();
+
+        // On Back the placeholder page is too short to reach the saved position.
+        let release!: () => void;
+        const held = new Promise<void>((resolve) => (release = resolve));
+        await page.route(API.electricity, async (route) => {
+          await held;
+          await route.fallback();
+        });
+        try {
+          await page.goBack();
+          await expect(page.locator('app-electricity-page .animate-pulse').first()).toBeVisible();
+          await expect.poll(() => scrollY(page)).toBeGreaterThan(0);
+          expect(await scrollY(page)).toBeLessThan(before);
+          if (interrupted) {
+            await page.keyboard.press('Home');
+            await expect.poll(() => scrollY(page)).toBe(0);
+          }
+        } finally {
+          release();
+        }
+
+        await expect(bars).toHaveCount(96);
+        await expect
+          .poll(async () => Math.abs((await scrollY(page)) - (interrupted ? 0 : before)))
+          .toBeLessThan(5);
+        if (interrupted) {
+          await expect(notices).not.toBeFocused();
+        } else {
+          await expect(notices).toBeFocused();
+          await expect(notices).toBeInViewport();
+        }
+      },
+    );
   }
 
   test('leaves the scroll position alone when only the address query changes', async ({ page }) => {
