@@ -1,0 +1,242 @@
+@let s = state();
+@let wave = burst();
+@let level = stage();
+<section class="relative max-w-6xl mx-auto px-3 sm:px-6 pt-28 pb-16">
+  <app-page-header
+    titleKey="packet-panic.title"
+    subtitleKey="packet-panic.subtitle"
+    marker="orange"
+  />
+  <div class="brutal-border brutal-shadow bg-bg-card">
+    <div
+      class="flex flex-wrap justify-between gap-2 px-3 py-2 bg-ink text-bg-card font-mono font-bold text-sm"
+    >
+      <span
+        >{{ i18n.t('packet-panic.stage') }} 0{{ index() + 1 }} · {{ i18n.t('packet-panic.burst') }}
+        {{ wave ? s.round + 1 : s.round }} / {{ level.bursts.length }}</span
+      >
+      <span>{{ i18n.t('packet-panic.best') }} {{ best()[index()] }}</span>
+    </div>
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="min-w-0 flex flex-col lg:border-r-2">
+        <div class="stats">
+          <div class="bg-pop-lime">
+            {{ i18n.t('packet-panic.delivered')
+            }}<strong data-testid="delivered">{{ s.delivered }} / {{ level.total }}</strong>
+          </div>
+          <div class="bg-pop-orange">
+            {{ i18n.t('packet-panic.lost') }}<strong>{{ s.lost }}</strong>
+          </div>
+          <div>
+            {{ i18n.t('packet-panic.delay') }}<strong>{{ average() }}</strong>
+          </div>
+          <div class="bg-pop-yellow">
+            {{ i18n.t('packet-panic.points') }}<strong>{{ score() }}</strong>
+          </div>
+        </div>
+        <svg viewBox="0 0 720 432" class="block w-full" aria-hidden="true">
+          <defs>
+            <pattern id="circuit" width="22" height="22" patternUnits="userSpaceOnUse">
+              <circle cx="11" cy="11" r="1.5" fill="#404967" />
+            </pattern>
+          </defs>
+          <rect width="720" height="432" fill="url(#circuit)" />
+          @for (r of routers; track r.name; let i = $index) {
+            @let y = rows[i];
+            @let down = wave?.offline === i;
+            <path
+              [attr.d]="'M424 ' + y + ' H480 L550 216 H594'"
+              stroke="#485374"
+              stroke-width="12"
+            />
+            @if (!down && wave && (loads()[i] || s.queues[i])) {
+              <path class="data" [attr.d]="'M424 ' + y + ' H480 L550 216 H594'" stroke="#adf25a" />
+            }
+            @if (wave) {
+              @let wire = 'M136 ' + y + ' H172 L274 ' + rows[routes()[i]] + ' H302';
+              <path [attr.d]="wire" stroke="#10162a" stroke-width="16" />
+              <path [attr.d]="wire" [attr.stroke]="colors[i]" stroke-width="5" />
+              <path [attr.d]="wire" class="data" [attr.stroke]="colors[i]" />
+            }
+          }
+          @for (r of routers; track r.name; let i = $index) {
+            @let y = rows[i];
+            @let down = wave?.offline === i;
+            @let load = loads()[i] + s.queues[i];
+            <g [attr.transform]="'translate(20 ' + (y - 33) + ')'">
+              <rect width="116" height="66" rx="8" [attr.fill]="colors[i]" />
+              <rect x="7" y="7" width="40" height="52" rx="4" fill="#11172b" />
+              <text x="27" y="44" [attr.fill]="colors[i]">{{ i + 1 }}</text>
+              <text x="82" y="44" fill="#11172b">×{{ wave?.traffic?.[i] ?? 0 }}</text>
+            </g>
+            <g [attr.transform]="'translate(302 ' + (y - 46) + ')'">
+              <rect
+                width="122"
+                height="92"
+                rx="10"
+                fill="#171f39"
+                [attr.stroke]="down || load > r.capacity ? '#ffa36e' : '#fdfbf3'"
+                stroke-width="4"
+              />
+              <text x="61" y="39" [attr.fill]="down ? '#ffa36e' : '#fdfbf3'">
+                {{ r.name }} {{ down ? '×' : load + '/' + r.capacity }}
+              </text>
+              @for (slot of [0, 1, 2, 3].slice(0, r.capacity); track slot) {
+                <rect
+                  [attr.x]="12 + (100 / r.capacity) * slot"
+                  y="57"
+                  [attr.width]="100 / r.capacity - 4"
+                  height="20"
+                  [attr.fill]="
+                    down || load > r.capacity ? '#ffa36e' : slot < load ? '#adf25a' : '#485374'
+                  "
+                />
+              }
+            </g>
+          }
+          <g transform="translate(590 140)">
+            <rect
+              width="110"
+              height="152"
+              fill="#10162a"
+              stroke="#adf25a"
+              stroke-width="5"
+              rx="9"
+            />
+            @for (y of [10, 56, 102]; track y) {
+              <rect x="9" [attr.y]="y" width="92" height="39" fill="#adf25a" rx="4" />
+              <circle cx="25" [attr.cy]="y + 20" r="6" fill="#11172b" />
+              <path
+                [attr.d]="'M50 ' + (y + 19) + ' h40'"
+                stroke="#11172b"
+                stroke-width="7"
+                stroke-dasharray="4 5"
+              />
+            }
+          </g>
+        </svg>
+        <div
+          class="flex flex-wrap justify-between gap-2 p-3 border-t-2 text-sm font-bold grow"
+          aria-live="polite"
+        >
+          @if (wave) {
+            <span>{{ i18n.t('packet-panic.goal', { n: level.goal }) }}</span>
+            @if (next(); as n) {
+              <span
+                >{{ i18n.t('packet-panic.next') }} {{ n.traffic.join(' · ') }}
+                @if (n.offline !== null) {
+                  · {{ routers[n.offline].name }} {{ i18n.t('packet-panic.down') }}
+                }
+              </span>
+            }
+          } @else {
+            <span>{{
+              i18n.t('packet-panic.summary', { n: s.delivered, total: level.total })
+            }}</span>
+          }
+        </div>
+      </div>
+      <div class="p-3 sm:p-4 flex flex-col gap-3 border-t-2 lg:border-t-0 min-w-0">
+        @if (wave) {
+          <h2 class="text-xl">{{ i18n.t('packet-panic.route') }}</h2>
+          @for (count of wave.traffic; track $index; let i = $index) {
+            <div class="wires">
+              <strong [style.background]="colors[i]">{{ i + 1 }} · ×{{ count }}</strong>
+              @for (r of routers; track r.name; let j = $index) {
+                <button
+                  [attr.aria-label]="i18n.t('packet-panic.connect', { i: i + 1, r: r.name })"
+                  [attr.aria-pressed]="routes()[i] === j"
+                  [style.background]="routes()[i] === j ? colors[i] : null"
+                  (click)="route(i, j)"
+                >
+                  {{ r.name }}
+                </button>
+              }
+            </div>
+          }
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <span class="sr-only">{{ i18n.t('packet-panic.router') }}</span>
+                </th>
+                <th>{{ i18n.t('packet-panic.load') }}</th>
+                <th>{{ i18n.t('packet-panic.queue') }}</th>
+                <th>{{ i18n.t('packet-panic.latency') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of routers; track r.name; let i = $index) {
+                <tr
+                  [class.bg-pop-orange]="
+                    wave.offline === i || loads()[i] + s.queues[i] > r.capacity
+                  "
+                >
+                  <th>{{ r.name }}</th>
+                  <td>
+                    {{
+                      wave.offline === i
+                        ? i18n.t('packet-panic.down')
+                        : loads()[i] + s.queues[i] + ' / ' + r.capacity
+                    }}
+                  </td>
+                  <td>{{ s.queues[i] }}</td>
+                  <td>{{ r.latency }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p aria-live="polite" class="text-sm font-bold">
+            {{
+              i18n.t('packet-panic.forecast', {
+                ok: forecast().delivered - s.delivered,
+                lost: forecast().lost - s.lost,
+              })
+            }}
+          </p>
+          <button class="bg-pop-lime mt-auto" [disabled]="auto()" (click)="send()">
+            {{ i18n.t('packet-panic.send') }}
+          </button>
+          <button class="bg-pop-yellow" (click)="auto() ? pause() : play()">
+            {{ i18n.t(auto() ? 'packet-panic.pause' : 'packet-panic.auto') }} · {{ seconds() }} s
+          </button>
+        } @else {
+          <h2 class="text-2xl" role="status">
+            {{ i18n.t(won() ? 'packet-panic.win' : 'packet-panic.fail') }}
+          </h2>
+          <p>{{ i18n.t('packet-panic.goal', { n: level.goal }) }}</p>
+          <p>{{ i18n.t('packet-panic.scoring') }}</p>
+          @if (won() && index() + 1 < stages.length) {
+            <button class="bg-pop-lime" (click)="reset(index() + 1)">
+              {{ i18n.t('packet-panic.advance') }}
+            </button>
+          }
+          <button class="bg-pop-yellow" (click)="reset(index())">
+            {{ i18n.t('packet-panic.retry') }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-3 mt-6">
+    @for (stage of stages; track stage; let i = $index) {
+      <button
+        [class.bg-pop-orange]="index() === i"
+        [attr.aria-pressed]="index() === i"
+        [disabled]="auto() || index() === i"
+        (click)="reset(i)"
+      >
+        {{ i18n.t('packet-panic.stage') }} {{ i + 1 }}
+      </button>
+    }
+    @if (wave && s.round > 0) {
+      <button [disabled]="auto()" (click)="reset(index())">
+        {{ i18n.t('packet-panic.retry') }}
+      </button>
+    }
+  </div>
+  <div class="grid sm:grid-cols-2 gap-4 mt-6 text-sm">
+    <p>{{ i18n.t('packet-panic.rules') }}</p>
+    <p>{{ i18n.t('packet-panic.scoring') }}</p>
+  </div>
+</section>

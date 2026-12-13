@@ -185,6 +185,17 @@ export const SITE_PAGES: readonly SitePage[] = [
     loadComponent: () => import('../pages/orbital.component').then((m) => m.OrbitalPageComponent),
   },
   {
+    path: 'packet-panic',
+    titleKey: 'packet-panic.title',
+    metaKey: 'meta.packet',
+    labelKey: 'packet-panic.title',
+    descriptionKey: 'explore.packetDescription',
+    keywordsKey: 'explore.packetKeywords',
+    group: 'play',
+    loadComponent: () =>
+      import('../pages/packet-panic.component').then((m) => m.PacketPanicPageComponent),
+  },
+  {
     path: 'pet',
     titleKey: 'pet.title',
     metaKey: 'meta.pet',

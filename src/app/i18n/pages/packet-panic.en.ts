@@ -1,0 +1,33 @@
+export const PACKET_PANIC_EN = {
+  'packet-panic.subtitle':
+    'Connect each source to a router. Get 95% of the packets to the server before they expire.',
+  'packet-panic.stage': 'Stage',
+  'packet-panic.burst': 'Burst',
+  'packet-panic.best': 'Best',
+  'packet-panic.delivered': 'Delivered',
+  'packet-panic.lost': 'Lost',
+  'packet-panic.points': 'Score',
+  'packet-panic.delay': 'Avg delay',
+  'packet-panic.route': 'Wire the network',
+  'packet-panic.connect': 'Source {i} to router {r}',
+  'packet-panic.router': 'Router',
+  'packet-panic.forecast': 'This burst delivers {ok} and loses {lost}.',
+  'packet-panic.goal': 'Deliver at least {n} packets.',
+  'packet-panic.next': 'Next burst',
+  'packet-panic.down': 'Offline',
+  'packet-panic.load': 'Load',
+  'packet-panic.queue': 'Queue',
+  'packet-panic.latency': 'Delay',
+  'packet-panic.send': 'Send burst',
+  'packet-panic.auto': 'Auto-send',
+  'packet-panic.pause': 'Pause',
+  'packet-panic.win': 'Network stable!',
+  'packet-panic.fail': 'Too many lost packets',
+  'packet-panic.summary': 'Delivered {n} of {total} packets.',
+  'packet-panic.advance': 'Next stage',
+  'packet-panic.retry': 'Retry stage',
+  'packet-panic.rules':
+    'Pick A, B or C for each numbered source. Load includes the queue. Orange means overload or an outage. A and B hold excess packets for one more burst. C loses overflow immediately. An offline router has zero capacity.',
+  'packet-panic.scoring':
+    'Queued packets go first and cost two extra delay units. Packets expire above four units. After the last burst all routers recover for one final pass. Each delivery earns 10 points minus its delay. Your best winning scores stay in this browser.',
+} as const;

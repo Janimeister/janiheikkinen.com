@@ -36,6 +36,8 @@ export const FI_TRANSLATIONS = {
   'explore.evolutionKeywords': 'pelit evoluutio selviytyminen pikselit luonnonvalinta simulaatio',
   'explore.orbitalDescription': 'Ohjaa satelliittia painovoiman avulla',
   'explore.orbitalKeywords': 'pelit avaruus fysiikka satelliitti planeetat painovoima kiertorata',
+  'explore.packetDescription': 'Reititä paketit ruuhkien ja vikojen ohi',
+  'explore.packetKeywords': 'pelit verkko reititys palvelin viive',
   'explore.petDescription': 'Tapaa digitaalinen lemmikkisi',
   'explore.petKeywords': 'pelit eläin lemmikki',
   'explore.sortingDescription': 'Katso algoritmeja toiminnassa',
@@ -74,7 +76,7 @@ export const FI_TRANSLATIONS = {
     'Ei evästeitä eikä analytiikkaa. Asetuksesi pysyvät tässä selaimessa, ja ajantasaista tietoa näyttävät sivut hakevat sen suoraan lähteestä.',
   'cookie.details': 'Lisätietoja',
   'cookie.storage':
-    'Sivusto ei käytä evästeitä eikä analytiikkaa. Selaimesi localStorage säilyttää vain asetuksesi: kielen, raitiovaunukartan näkymän, viimeksi katsotut pysäkit, laitteiden käyttöasetukset, virtuaalilemmikin, matopelin ennätyksen, SPORAn reitit ja päivän parhaan tuloksen, Evolution.exe-pelin ennätyksen, Orbital-pelin tähdet sekä tiedon, että olet lukenut tämän ilmoituksen. Tekoälychatin malli, jos lataat sen, pysyy selaimesi välimuistissa, kunnes poistat sen chatin sivulla.',
+    'Sivusto ei käytä evästeitä eikä analytiikkaa. Selaimesi localStorage säilyttää vain asetuksesi: kielen, raitiovaunukartan näkymän, viimeksi katsotut pysäkit, laitteiden käyttöasetukset, virtuaalilemmikin, matopelin ennätyksen, SPORAn reitit ja päivän parhaan tuloksen, Evolution.exe-pelin ennätyksen, Orbital-pelin tähdet, Packet Panicin ennätykset sekä tiedon, että olet lukenut tämän ilmoituksen. Tekoälychatin malli, jos lataat sen, pysyy selaimesi välimuistissa, kunnes poistat sen chatin sivulla.',
   'cookie.services':
     'Sivut, joilla on ajantasaista tietoa, hakevat sen suoraan lähteestä, joka näkee IP-osoitteesi: Open-Meteo (sää ja sijaintihaku), Pörssisähkön edessä oleva Cloudflare Worker (sähkön hinnat), Digitransitin edessä oleva Cloudflare Worker (lähdöt), GitHub, catfact.ninja, HSL (raitiovaunut livenä) ja Hugging Face (tekoälychatin malli, vain kun lataat sen). Fontit tulevat tältä sivustolta.',
   'cookie.accept': 'Selvä',
@@ -109,6 +111,8 @@ export const FI_TRANSLATIONS = {
     'Pelaa Evolution.exe-peliä. Auta pieniä otuksia etsimään ruokaa ja selviytymään kahdeksan sukupolven ajan pikseliniityllä.',
   'meta.orbital':
     'Pelaa Orbital-avaruuspeliä. Lähetä satelliitti numeroitujen renkaiden läpi asemalle planeettojen ja kuiden painovoiman avulla kuudessa tehtävässä.',
+  'meta.packet':
+    'Pelaa Packet Panicia. Rakenna verkko ja ohjaa paketit palvelimelle ruuhkista ja reititinviasta huolimatta.',
   'meta.pet': 'Kuoriuta virtuaalilemmikki ja pidä siitä huolta selaimessasi.',
   'meta.sorting':
     'Katso kupla-, lisäys-, lomitus- ja pikalajittelu vaihe vaiheelta vaativuustietojen kera.',
@@ -142,6 +146,7 @@ export const FI_TRANSLATIONS = {
   'spora.title': 'SPORA',
   'evolution.title': 'Evolution.exe',
   'orbital.title': 'Orbital',
+  'packet-panic.title': 'Packet Panic',
   'pet.title': 'Virtuaalilemmikki',
   'sorting.title': 'Lajittelualgoritmit',
   'searching.title': 'Hakualgoritmit',

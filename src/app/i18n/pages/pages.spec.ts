@@ -17,7 +17,7 @@ describe('page translations', () => {
     '%s has the same keys and placeholders in both languages',
     async (page) => {
       const english = await import(`./${page}.en.ts`);
-      const en: Record<string, string> = english[`${page.toUpperCase()}_EN`];
+      const en: Record<string, string> = english[`${page.replaceAll('-', '_').toUpperCase()}_EN`];
       const fi = (await FI_PAGE_LOADERS[page]!()) as Record<string, string>;
 
       expect(Object.keys(fi).sort()).toEqual(Object.keys(en).sort());
