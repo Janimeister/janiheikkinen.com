@@ -113,6 +113,11 @@ export function rating(speed: number, par: number) {
   return speed <= par ? 3 : speed <= par + 25 ? 2 : 1;
 }
 
+// Keep the handle on the chart even at full speed near the upper edge.
+export function handleScale(start: Point) {
+  return Math.min(1 / 1.5, (start.y - 12) / MAX_SPEED, (HEIGHT - start.y - 12) / MAX_SPEED);
+}
+
 export function aimAt(start: Point, p: Point): Aim {
   const dx = p.x - start.x,
     dy = start.y - p.y;
@@ -121,6 +126,9 @@ export function aimAt(start: Point, p: Point): Aim {
       -MAX_ANGLE,
       Math.min(MAX_ANGLE, Math.round((Math.atan2(dy, dx) * 180) / Math.PI)),
     ),
-    speed: Math.max(MIN_SPEED, Math.min(MAX_SPEED, Math.round(Math.hypot(dx, dy) * 1.5))),
+    speed: Math.max(
+      MIN_SPEED,
+      Math.min(MAX_SPEED, Math.round(Math.hypot(dx, dy) / handleScale(start))),
+    ),
   };
 }

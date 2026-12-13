@@ -175,6 +175,16 @@ export const SITE_PAGES: readonly SitePage[] = [
       import('../pages/evolution.component').then((m) => m.EvolutionPageComponent),
   },
   {
+    path: 'orbital',
+    titleKey: 'orbital.title',
+    metaKey: 'meta.orbital',
+    labelKey: 'orbital.title',
+    descriptionKey: 'explore.orbitalDescription',
+    keywordsKey: 'explore.orbitalKeywords',
+    group: 'play',
+    loadComponent: () => import('../pages/orbital.component').then((m) => m.OrbitalPageComponent),
+  },
+  {
     path: 'pet',
     titleKey: 'pet.title',
     metaKey: 'meta.pet',

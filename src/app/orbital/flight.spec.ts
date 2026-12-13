@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   aimAt,
+  handleScale,
+  HEIGHT,
   HZ,
   MAX_ANGLE,
   MAX_SPEED,
@@ -73,6 +75,19 @@ describe('Orbital flight model', () => {
     expect(aimAt(empty.start, { x: 160, y: 100 })).toEqual({ angle: 45, speed: 212 });
     expect(aimAt(empty.start, { x: 60, y: 201 })).toEqual({ angle: -MAX_ANGLE, speed: MIN_SPEED });
     expect(aimAt(empty.start, { x: 790, y: 200 })).toEqual({ angle: 0, speed: MAX_SPEED });
+  });
+
+  it('keeps the handle in reach at the steepest angle for every launch site', () => {
+    for (const { start } of MISSIONS) {
+      for (const angle of [-MAX_ANGLE, MAX_ANGLE]) {
+        const sample = simulate({ ...empty, start }, { angle, speed: MAX_SPEED }).samples[0];
+        const scale = handleScale(start);
+        const point = { x: start.x + sample.vx * scale, y: start.y + sample.vy * scale };
+        expect(point.y).toBeGreaterThan(10);
+        expect(point.y).toBeLessThan(HEIGHT - 10);
+        expect(aimAt(start, point)).toEqual({ angle, speed: MAX_SPEED });
+      }
+    }
   });
 
   it('rewards slower launches at both rating boundaries', () => {
