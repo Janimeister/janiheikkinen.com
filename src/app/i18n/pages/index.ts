@@ -11,6 +11,7 @@ import type { SPORA_EN } from './spora.en';
 import type { EVOLUTION_EN } from './evolution.en';
 import type { ORBITAL_EN } from './orbital.en';
 import type { PACKET_PANIC_EN } from './packet-panic.en';
+import type { ASCII_ABYSS_EN } from './ascii-abyss.en';
 import type { PET_EN } from './pet.en';
 import type { SORTING_EN } from './sorting.en';
 import type { SEARCHING_EN } from './searching.en';
@@ -30,6 +31,7 @@ export type PageTranslationKey =
   | keyof typeof EVOLUTION_EN
   | keyof typeof ORBITAL_EN
   | keyof typeof PACKET_PANIC_EN
+  | keyof typeof ASCII_ABYSS_EN
   | keyof typeof PET_EN
   | keyof typeof SORTING_EN
   | keyof typeof SEARCHING_EN
@@ -49,6 +51,7 @@ export const FI_PAGE_LOADERS: Readonly<Partial<Record<string, () => Promise<Dict
   evolution: () => import('./evolution.fi').then((m) => m.EVOLUTION_FI),
   orbital: () => import('./orbital.fi').then((m) => m.ORBITAL_FI),
   'packet-panic': () => import('./packet-panic.fi').then((m) => m.PACKET_PANIC_FI),
+  'ascii-abyss': () => import('./ascii-abyss.fi').then((m) => m.ASCII_ABYSS_FI),
   pet: () => import('./pet.fi').then((m) => m.PET_FI),
   sorting: () => import('./sorting.fi').then((m) => m.SORTING_FI),
   searching: () => import('./searching.fi').then((m) => m.SEARCHING_FI),
