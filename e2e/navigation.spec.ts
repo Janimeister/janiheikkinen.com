@@ -34,8 +34,8 @@ test.describe('Routes', () => {
 
     await page.getByRole('button', { name: 'Explore', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    for (const { label } of NAV_ROUTES) {
-      await expect(page.locator('app-navbar a', { hasText: label })).toBeVisible();
+    for (const { label, path } of NAV_ROUTES) {
+      await expect(page.locator(`dialog a[href="${path}"]`, { hasText: label })).toBeVisible();
     }
   });
 
@@ -121,15 +121,16 @@ test.describe('Explore navigation', () => {
     await page.keyboard.type('pa');
     const suggestions = dialog.getByRole('listbox', { name: 'Suggested pages' });
     await expect(search).toHaveAttribute('aria-expanded', 'true');
-    // "Pathfinding" starts with what was typed, so it comes before "Departures".
-    await expect(suggestions.getByRole('option').first()).toHaveAttribute('href', '/pathfinding');
+    // Both prefix matches come before the substring match in Departures.
+    await expect(suggestions.getByRole('option').first()).toHaveAttribute('href', '/packet-panic');
     await expect(suggestions.getByRole('option').first().locator('mark')).toHaveText('Pa');
     await expect(suggestions.getByRole('option', { selected: true })).toHaveAttribute(
       'href',
-      '/pathfinding',
+      '/packet-panic',
     );
     await page.keyboard.press('ArrowDown');
     const second = suggestions.getByRole('option').nth(1);
+    await expect(second).toHaveAttribute('href', '/pathfinding');
     await expect(second).toHaveAttribute('aria-selected', 'true');
     await expect(search).toHaveAttribute(
       'aria-activedescendant',
