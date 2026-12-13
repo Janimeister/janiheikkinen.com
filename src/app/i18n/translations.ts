@@ -46,6 +46,8 @@ export const EN_TRANSLATIONS = {
   'explore.evolutionKeywords': 'games evolution survival pixel natural selection simulation',
   'explore.orbitalDescription': 'Guide a satellite with gravity assists',
   'explore.orbitalKeywords': 'games gravity space physics satellite planets slingshot orbit puzzle',
+  'explore.packetDescription': 'Route traffic through a failing network',
+  'explore.packetKeywords': 'games network router packets latency server traffic',
   'explore.petDescription': 'Meet your digital companion',
   'explore.petKeywords': 'games animal companion',
   'explore.sortingDescription': 'Watch algorithms in action',
@@ -87,7 +89,7 @@ export const EN_TRANSLATIONS = {
     'No cookies or analytics. Your settings stay in this browser, and pages with live data fetch it from its source.',
   'cookie.details': 'Details',
   'cookie.storage':
-    "This site sets no cookies and has no analytics. Your browser's localStorage keeps only your settings: language, tram map view, recent departure stops, appliance run settings, virtual pet, Snake high score, SPORA routes and daily best, Evolution.exe record, Orbital mission stars and that you have read this note. The AI chat's model, if you download it, stays in your browser's cache storage until you delete it on that page.",
+    "This site sets no cookies and has no analytics. Your browser's localStorage keeps only your settings: language, tram map view, recent departure stops, appliance run settings, virtual pet, Snake high score, SPORA routes and daily best, Evolution.exe record, Orbital mission stars, Packet Panic high scores and that you have read this note. The AI chat's model, if you download it, stays in your browser's cache storage until you delete it on that page.",
   'cookie.services':
     'Pages with live data fetch it straight from the source, which sees your IP address: Open-Meteo (weather and location search), a Cloudflare Worker in front of Pörssisähkö (electricity prices), a Cloudflare Worker in front of Digitransit (departures), GitHub, catfact.ninja, HSL (live trams) and Hugging Face (the AI chat model, only when you download it). Fonts are served from this site.',
   'cookie.accept': 'Got it',
@@ -124,6 +126,8 @@ export const EN_TRANSLATIONS = {
     'Play Evolution.exe. Help tiny creatures forage, pass on their traits and survive eight changing seasons in a pixel art meadow.',
   'meta.orbital':
     'Play Orbital, a gravity puzzle game. Launch a satellite through numbered rings and use planets and moving moons to reach the station in six missions.',
+  'meta.packet':
+    'Play Packet Panic. Wire a network and route traffic through congestion and router outages across three challenges.',
   'meta.pet': 'Hatch and look after a virtual pet that lives in your browser.',
   'meta.sorting':
     'Watch Bubble, Insertion, Merge and Quick Sort work step by step, with complexity notes.',
@@ -148,6 +152,7 @@ export const EN_TRANSLATIONS = {
   'spora.title': 'SPORA',
   'evolution.title': 'Evolution.exe',
   'orbital.title': 'Orbital',
+  'packet-panic.title': 'Packet Panic',
   'pet.title': 'Virtual Pet',
   'sorting.title': 'Sorting Algorithms',
   'searching.title': 'Search Algorithms',

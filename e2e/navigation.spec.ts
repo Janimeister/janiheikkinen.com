@@ -17,6 +17,7 @@ const NAV_ROUTES = [
   { label: 'SPORA', path: '/spora', heading: 'SPORA' },
   { label: 'Evolution.exe', path: '/evolution', heading: 'Evolution.exe' },
   { label: 'Orbital', path: '/orbital', heading: 'Orbital' },
+  { label: 'Packet Panic', path: '/packet-panic', heading: 'Packet Panic' },
   { label: 'Pet', path: '/pet', heading: 'Virtual Pet' },
 ] as const;
 
@@ -33,8 +34,8 @@ test.describe('Routes', () => {
 
     await page.getByRole('button', { name: 'Explore', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    for (const { label } of NAV_ROUTES) {
-      await expect(page.locator('app-navbar a', { hasText: label })).toBeVisible();
+    for (const { label, path } of NAV_ROUTES) {
+      await expect(page.locator(`dialog a[href="${path}"]`, { hasText: label })).toBeVisible();
     }
   });
 
@@ -97,7 +98,7 @@ test.describe('Explore navigation', () => {
     await expect(dialog.getByRole('status')).toHaveText('No matching pages. Try another search.');
     await expect(dialog.getByRole('option')).toHaveCount(0);
     await search.fill('games');
-    await expect(dialog.getByRole('option')).toHaveCount(5);
+    await expect(dialog.getByRole('option')).toHaveCount(6);
     await dialog.locator('a[href="/snake"]').click();
     await expect(page).toHaveURL(/\/snake$/);
     await expect(dialog).not.toBeVisible();
@@ -120,15 +121,16 @@ test.describe('Explore navigation', () => {
     await page.keyboard.type('pa');
     const suggestions = dialog.getByRole('listbox', { name: 'Suggested pages' });
     await expect(search).toHaveAttribute('aria-expanded', 'true');
-    // "Pathfinding" starts with what was typed, so it comes before "Departures".
-    await expect(suggestions.getByRole('option').first()).toHaveAttribute('href', '/pathfinding');
+    // Both prefix matches come before the substring match in Departures.
+    await expect(suggestions.getByRole('option').first()).toHaveAttribute('href', '/packet-panic');
     await expect(suggestions.getByRole('option').first().locator('mark')).toHaveText('Pa');
     await expect(suggestions.getByRole('option', { selected: true })).toHaveAttribute(
       'href',
-      '/pathfinding',
+      '/packet-panic',
     );
     await page.keyboard.press('ArrowDown');
     const second = suggestions.getByRole('option').nth(1);
+    await expect(second).toHaveAttribute('href', '/pathfinding');
     await expect(second).toHaveAttribute('aria-selected', 'true');
     await expect(search).toHaveAttribute(
       'aria-activedescendant',
@@ -221,7 +223,7 @@ test.describe('Explore navigation', () => {
   test('homepage cards expose all destinations and use normal links', async ({ page }) => {
     await page.goto('/');
     const directory = page.locator('app-home app-page-directory');
-    await expect(directory.getByRole('link')).toHaveCount(16);
+    await expect(directory.getByRole('link')).toHaveCount(17);
     await expect(directory.getByRole('heading', { level: 3 })).toHaveText([
       'Everyday',
       'Experiments',
@@ -237,7 +239,7 @@ test.describe('Explore navigation', () => {
     await page.getByRole('button', { name: 'Explore', exact: true }).click();
     await page.getByRole('button', { name: 'Surprise me', exact: true }).click();
     await expect(page).toHaveURL(
-      /\/(ascii|sorting|searching|pathfinding|chat|snake|spora|evolution|orbital|pet)$/,
+      /\/(ascii|sorting|searching|pathfinding|chat|snake|spora|evolution|orbital|packet-panic|pet)$/,
     );
     await expect(page.getByRole('dialog')).not.toBeVisible();
   });

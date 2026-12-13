@@ -16,6 +16,7 @@ const PAGES = [
   'spora',
   'evolution',
   'orbital',
+  'packet-panic',
   'pet',
   'sorting',
   'searching',

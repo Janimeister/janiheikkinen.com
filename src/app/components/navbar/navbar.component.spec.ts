@@ -107,7 +107,7 @@ describe('NavbarComponent', () => {
     component.open();
     fixture.detectChanges();
     expect(search.value).toBe('');
-    expect(element.querySelectorAll('dialog a')).toHaveLength(16);
+    expect(element.querySelectorAll('dialog a')).toHaveLength(17);
   });
 
   it('suggests pages while typing part of a name, best match first, with the match marked', () => {
@@ -258,6 +258,7 @@ describe('NavbarComponent', () => {
       '/spora',
       '/evolution',
       '/orbital',
+      '/packet-panic',
       '/pet',
     ]).toContain(navigate.mock.calls[0][0]);
   });

@@ -45,6 +45,7 @@ src/app/
 │   ├── github.component.ts      # GitHub activity (GitHub REST API)
 │   ├── ascii.component.ts       # Procedural ASCII art generator
 │   ├── chat.component.ts        # AI chat with a model that runs in the browser
+│   ├── packet-panic.component.ts    # Packet Panic game
 │   ├── orbital.component.ts     # Satellite flight game
 │   ├── evolution.component.ts   # Pixel meadow survival game
 │   ├── spora.component.ts       # Daily Helsinki tram game
@@ -66,6 +67,7 @@ src/app/
 ├── sorting/                  # Sorting algorithms, metadata and event generators
 ├── searching/                # Search algorithms and event generators
 ├── pathfinding/              # Weighted grid algorithms and event generators
+├── packet-panic/               # Packet Panic simulation
 ├── orbital/                  # Flight model, missions and canvas chart
 ├── evolution/                # Inheritance, foraging, seasons and pixel art renderer
 ├── spora/                    # Timetable simulation, replay format and SVG network
@@ -204,6 +206,12 @@ The `/ascii` page procedurally generates ASCII art using eight algorithms:
 - **Island Contours** — a height field shaped with three radial quadratic/parabolic falloff island bumps plus layered sine noise, rendered as a topographic map: contour lines are detected by comparing each cell's elevation band against its neighbours, and each band is drawn with an elevation-appropriate character.
 
 Characters reveal via a smooth radial wave animation from centre outward. Each generation uses a random seed for unique results.
+
+## Packet Panic
+
+Open `/packet-panic` or `/fi/packet-panic` under **Play**. Wire each numbered source to A, B or C, then send a burst. Deliver at least 95% of the traffic across a stage. You can step through the bursts or use **Auto-send** for a four-second countdown. Opening Explore or leaving the tab pauses the countdown.
+
+Router capacity is 2, 3 or 4 packets per burst, with delays of 1, 2 or 3 respectively. Overflow waits behind a failed or busy router and adds two delay units per burst. Packets expire above four units. The next burst and outage are visible in advance. The final burst includes one last attempt to deliver queued packets. The browser stores only the best winning scores for the three stages (`packet-panic-best`). All traffic is simulated locally.
 
 ## Orbital
 

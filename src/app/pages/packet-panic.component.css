@@ -1,0 +1,91 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 2px solid;
+  text-align: center;
+  font: 700 clamp(0.65rem, 1.8vw, 0.9rem) var(--font-mono);
+}
+.stats div {
+  padding: 0.45rem 0;
+}
+.stats div + div {
+  border-left: 2px solid;
+}
+.stats strong {
+  display: block;
+  font: normal clamp(0.88rem, 3vw, 1.45rem) var(--font-display);
+}
+svg {
+  background: #10162a;
+}
+path {
+  fill: none;
+  stroke-linejoin: round;
+}
+text {
+  font: 700 29px var(--font-mono);
+  text-anchor: middle;
+}
+.data {
+  stroke-dasharray: 14 40;
+  stroke-width: 11;
+  animation: flow 1.6s linear infinite;
+}
+@keyframes flow {
+  to {
+    stroke-dashoffset: -54;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .data {
+    animation: none;
+  }
+}
+button,
+.wires strong {
+  min-height: 44px;
+  padding: 0.45rem 0.6rem;
+  border: 2px solid;
+  font-weight: 700;
+}
+button {
+  box-shadow: var(--shadow-brutal-sm);
+  cursor: pointer;
+}
+button:enabled:hover {
+  box-shadow: var(--shadow-brutal);
+  transform: translate(-1px, -1px);
+}
+button:disabled,
+button[aria-pressed='true'] {
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+button:disabled {
+  cursor: default;
+}
+.wires {
+  display: grid;
+  grid-template-columns: 1.55fr repeat(3, 1fr);
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+}
+.wires strong {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.wires button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-ink);
+}
+table {
+  text-align: center;
+  font: 700 0.88rem var(--font-mono);
+}
+tr {
+  border-bottom: 1px solid;
+}
+th,
+td {
+  padding: 0.26rem 0.1rem;
+}
