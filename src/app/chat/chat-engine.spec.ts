@@ -87,6 +87,22 @@ describe('ChatEngine', () => {
     expect(engine.phase()).toBe('unsupported');
   });
 
+  it('finishes checking when the browser denies access to Cache Storage', async () => {
+    Object.defineProperty(browser(), 'caches', {
+      configurable: true,
+      get() {
+        throw new DOMException('Blocked', 'SecurityError');
+      },
+    });
+
+    await engine.init();
+    engine.load();
+
+    expect(engine.phase()).toBe('unsupported');
+    expect(engine.stored()).toBeNull();
+    expect(workers).toHaveLength(0);
+  });
+
   it('still finds and deletes a stored model after losing WebGPU', async () => {
     caches.put(MODEL_CACHE, WEIGHTS, 500);
     setGpu(null);

@@ -75,7 +75,12 @@ export class ChatEngine {
   readonly downloaded = computed(() => !!this._stored()?.variant);
 
   private get caches(): ModelCaches | undefined {
-    return this.window?.caches;
+    try {
+      return this.window?.caches;
+    } catch {
+      // A restricted browser can deny access to the property itself.
+      return undefined;
+    }
   }
 
   /**
