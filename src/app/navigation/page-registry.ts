@@ -196,6 +196,17 @@ export const SITE_PAGES: readonly SitePage[] = [
       import('../pages/packet-panic.component').then((m) => m.PacketPanicPageComponent),
   },
   {
+    path: 'ascii-abyss',
+    titleKey: 'ascii-abyss.title',
+    metaKey: 'meta.abyss',
+    labelKey: 'ascii-abyss.title',
+    descriptionKey: 'explore.abyssDescription',
+    keywordsKey: 'explore.abyssKeywords',
+    group: 'play',
+    loadComponent: () =>
+      import('../pages/ascii-abyss.component').then((m) => m.AsciiAbyssPageComponent),
+  },
+  {
     path: 'pet',
     titleKey: 'pet.title',
     metaKey: 'meta.pet',

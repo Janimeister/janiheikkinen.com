@@ -1,0 +1,111 @@
+@let g = run();
+<section class="relative max-w-6xl mx-auto px-3 sm:px-6 pt-28 pb-16">
+  <app-page-header titleKey="ascii-abyss.title" subtitleKey="ascii-abyss.subtitle" marker="lime" />
+  <div class="brutal-border brutal-shadow bg-bg-card">
+    <div class="console flex justify-between flex-wrap gap-2 px-3 py-2 font-bold font-mono text-sm">
+      <span>{{ i18n.t('ascii-abyss.seed') }} #{{ g.seed }}</span>
+      <span
+        >{{ i18n.t('ascii-abyss.turn') }} <span data-testid="turn">{{ g.turns }}</span></span
+      >
+    </div>
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="min-w-0 flex flex-col lg:border-r-2">
+        <div class="stats">
+          <div>
+            {{ i18n.t('ascii-abyss.depth')
+            }}<strong data-testid="floor">{{ g.floor }} / {{ floors }}</strong>
+          </div>
+          <div class="bg-pop-pink">
+            {{ i18n.t('ascii-abyss.hp')
+            }}<strong data-testid="health">{{ g.life }} / {{ maxLife }}</strong>
+          </div>
+          <div class="bg-pop-yellow">
+            {{ i18n.t('ascii-abyss.gold') }}<strong data-testid="gold">$ {{ g.gems }}</strong>
+          </div>
+          <div [class.bg-pop-lime]="g.key">
+            {{ i18n.t('ascii-abyss.key')
+            }}<strong data-testid="key">{{ g.key ? '1' : '0' }} / 1</strong>
+          </div>
+        </div>
+        <div
+          class="terminal"
+          role="img"
+          [attr.aria-label]="i18n.t('ascii-abyss.map') + ' ' + surroundings()"
+          [class.bright]="g.light > 0"
+        >
+          <div class="world" aria-hidden="true">
+            @for (cell of map(); track $index) {
+              <span [class]="cell.style">{{ cell.glyph }}</span>
+            }
+          </div>
+        </div>
+        <div
+          role="status"
+          class="report font-bold font-mono border-t-2 px-3 py-2 text-sm"
+          [class.bg-pop-lime]="g.notice === 'won'"
+          [class.bg-pop-orange]="g.notice === 'hurt' || g.notice === 'lost'"
+        >
+          <span aria-hidden="true">&gt;&nbsp;</span>{{ message() }}
+          <span class="sr-only">{{ surroundings() }}</span>
+        </div>
+      </div>
+      <div class="panel flex flex-col p-3 sm:p-4 gap-3 border-t-2 lg:border-t-0">
+        @if (done()) {
+          <h2 class="text-xl">
+            {{ i18n.t(g.notice === 'won' ? 'ascii-abyss.victory' : 'ascii-abyss.defeat') }}
+          </h2>
+          <p>{{ i18n.t('ascii-abyss.result', { gold: g.gems, turns: g.turns }) }}</p>
+        } @else {
+          <div class="controls">
+            <div class="pad">
+              @for (d of directions; track d.id) {
+                <button
+                  [class]="d.id"
+                  [attr.aria-label]="i18n.t(`ascii-abyss.${d.id}`)"
+                  (click)="move(d.id)"
+                >
+                  {{ d.arrow }}
+                </button>
+              }
+              <button
+                class="torch bg-pop-yellow"
+                [attr.aria-label]="i18n.t('ascii-abyss.lantern')"
+                [disabled]="!g.charged"
+                (click)="light()"
+              >
+                {{ g.light || 'F' }}
+              </button>
+            </div>
+            <div class="hint">
+              <h2>{{ i18n.t('ascii-abyss.lantern') }}</h2>
+              <p class="text-sm">
+                {{
+                  g.light
+                    ? i18n.t('ascii-abyss.remaining', { n: g.light })
+                    : i18n.t(g.charged ? 'ascii-abyss.ready' : 'ascii-abyss.spent')
+                }}
+              </p>
+            </div>
+          </div>
+        }
+        <div class="legend">
+          @for (item of legend; track item[0]) {
+            <span
+              ><b [class]="item[1]">{{ item[0] }}</b
+              >{{ i18n.t(`ascii-abyss.${item[1]}`) }}</span
+            >
+          }
+        </div>
+        <p class="text-sm">{{ i18n.t('ascii-abyss.controls') }}</p>
+        <div class="grid gap-3 mt-auto">
+          <button class="bg-pop-lime" (click)="restart()">{{ i18n.t('ascii-abyss.retry') }}</button>
+          <button (click)="newDungeon()">{{ i18n.t('ascii-abyss.new') }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="grid sm:grid-cols-2 gap-4 mt-6 text-sm">
+    <p>{{ i18n.t('ascii-abyss.rules') }}</p>
+    <p>{{ i18n.t('ascii-abyss.tips') }}</p>
+  </div>
+</section>

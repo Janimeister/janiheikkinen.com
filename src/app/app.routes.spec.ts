@@ -16,6 +16,7 @@ const EXPECTED_ROUTES = [
   'evolution',
   'orbital',
   'packet-panic',
+  'ascii-abyss',
   'pet',
   'sorting',
   'searching',

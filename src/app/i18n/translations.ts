@@ -48,6 +48,8 @@ export const EN_TRANSLATIONS = {
   'explore.orbitalKeywords': 'games gravity space physics satellite planets slingshot orbit puzzle',
   'explore.packetDescription': 'Route traffic through a failing network',
   'explore.packetKeywords': 'games network router packets latency server traffic',
+  'explore.abyssDescription': 'Escape a dungeon drawn in text',
+  'explore.abyssKeywords': 'games dungeon roguelike adventure maze text',
   'explore.petDescription': 'Meet your digital companion',
   'explore.petKeywords': 'games animal companion',
   'explore.sortingDescription': 'Watch algorithms in action',
@@ -128,6 +130,8 @@ export const EN_TRANSLATIONS = {
     'Play Orbital, a gravity puzzle game. Launch a satellite through numbered rings and use planets and moving moons to reach the station in six missions.',
   'meta.packet':
     'Play Packet Panic. Wire a network and route traffic through congestion and router outages across three challenges.',
+  'meta.abyss':
+    'Play ASCII Abyss. Explore three procedurally generated floors, collect keys and evade shadows in an ASCII dungeon.',
   'meta.pet': 'Hatch and look after a virtual pet that lives in your browser.',
   'meta.sorting':
     'Watch Bubble, Insertion, Merge and Quick Sort work step by step, with complexity notes.',
@@ -153,6 +157,7 @@ export const EN_TRANSLATIONS = {
   'evolution.title': 'Evolution.exe',
   'orbital.title': 'Orbital',
   'packet-panic.title': 'Packet Panic',
+  'ascii-abyss.title': 'ASCII Abyss',
   'pet.title': 'Virtual Pet',
   'sorting.title': 'Sorting Algorithms',
   'searching.title': 'Search Algorithms',

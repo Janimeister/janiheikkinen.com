@@ -12,8 +12,10 @@ for (const route of [
   { path: '/fi/evolution', status: 200, selector: 'app-evolution-page', text: 'Aloita sukupolvi' },
   { path: '/orbital', status: 200, selector: 'app-orbital-page', text: 'Launch satellite' },
   { path: '/packet-panic', status: 200, selector: 'app-packet-panic-page', text: 'Send burst' },
+  { path: '/ascii-abyss', status: 200, selector: 'app-ascii-abyss-page', text: 'New dungeon' },
   { path: '/fi/orbital', status: 200, selector: 'app-orbital-page', text: 'Lähetä satelliitti' },
   { path: '/fi/packet-panic', status: 200, selector: 'app-packet-panic-page', text: 'Lähetä erä' },
+  { path: '/fi/ascii-abyss', status: 200, selector: 'app-ascii-abyss-page', text: 'Uusi luolasto' },
   // Finnish pages are files of their own, under /fi.
   { path: '/fi/', status: 200, selector: 'app-home h2', text: 'Mitä haluat tutkia?' },
   { path: '/fi/weather', status: 200, selector: 'h1', text: 'Sääolosuhteet' },

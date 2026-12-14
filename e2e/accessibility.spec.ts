@@ -22,6 +22,7 @@ const PAGES = [
   { path: '/evolution', name: 'Evolution.exe', waitSection: null },
   { path: '/orbital', name: 'Orbital', waitSection: null },
   { path: '/packet-panic', name: 'Packet Panic', waitSection: null },
+  { path: '/ascii-abyss', name: 'ASCII Abyss', waitSection: null },
   { path: '/pet', name: 'Pet', waitSection: null },
   {
     path: '/third-party-notices',

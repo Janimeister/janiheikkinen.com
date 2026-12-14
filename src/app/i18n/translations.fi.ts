@@ -38,6 +38,8 @@ export const FI_TRANSLATIONS = {
   'explore.orbitalKeywords': 'pelit avaruus fysiikka satelliitti planeetat painovoima kiertorata',
   'explore.packetDescription': 'Reititä paketit ruuhkien ja vikojen ohi',
   'explore.packetKeywords': 'pelit verkko reititys palvelin viive',
+  'explore.abyssDescription': 'Tutki merkeistä rakentuvaa luolastoa',
+  'explore.abyssKeywords': 'pelit luolasto seikkailu roguelike labyrintti',
   'explore.petDescription': 'Tapaa digitaalinen lemmikkisi',
   'explore.petKeywords': 'pelit eläin lemmikki',
   'explore.sortingDescription': 'Katso algoritmeja toiminnassa',
@@ -113,6 +115,8 @@ export const FI_TRANSLATIONS = {
     'Pelaa Orbital-avaruuspeliä. Lähetä satelliitti numeroitujen renkaiden läpi asemalle planeettojen ja kuiden painovoiman avulla kuudessa tehtävässä.',
   'meta.packet':
     'Pelaa Packet Panicia. Rakenna verkko ja ohjaa paketit palvelimelle ruuhkista ja reititinviasta huolimatta.',
+  'meta.abyss':
+    'Pelaa ASCII Abyssia. Tutki satunnaisesti luotua luolastoa, kerää avaimet ja pakene varjoja kolmessa kerroksessa.',
   'meta.pet': 'Kuoriuta virtuaalilemmikki ja pidä siitä huolta selaimessasi.',
   'meta.sorting':
     'Katso kupla-, lisäys-, lomitus- ja pikalajittelu vaihe vaiheelta vaativuustietojen kera.',
@@ -147,6 +151,7 @@ export const FI_TRANSLATIONS = {
   'evolution.title': 'Evolution.exe',
   'orbital.title': 'Orbital',
   'packet-panic.title': 'Packet Panic',
+  'ascii-abyss.title': 'ASCII Abyss',
   'pet.title': 'Virtuaalilemmikki',
   'sorting.title': 'Lajittelualgoritmit',
   'searching.title': 'Hakualgoritmit',
